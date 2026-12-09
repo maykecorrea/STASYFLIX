@@ -153,21 +153,21 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
             if (prefs.user_plan) setUserPlanState(prefs.user_plan);
           }
 
-          // Vincula conta Firebase ao RevenueCat e verifica assinatura PRO ativa na Google Play / App Store
+          // Vincula conta Firebase ao RevenueCat e verifica assinatura PRO/ULTRA ativa na Google Play / App Store
           const { syncRevenueCatUser, subscribeCustomerInfoUpdates } = await import(
             '@/src/services/RevenueCatService'
           );
-          const isProActive = await syncRevenueCatUser(user.uid);
-          if (isProActive) {
-            setUserPlanState('PRO');
-            await SecureStore.setItemAsync('user_plan', 'PRO');
+          const activeTier = await syncRevenueCatUser(user.uid);
+          if (activeTier) {
+            setUserPlanState(activeTier);
+            await SecureStore.setItemAsync('user_plan', activeTier);
             syncSettingsToCloud().catch(() => {});
           }
 
-          unsubscribeRC = subscribeCustomerInfoUpdates(async (activePro) => {
-            if (activePro) {
-              setUserPlanState('PRO');
-              await SecureStore.setItemAsync('user_plan', 'PRO');
+          unsubscribeRC = subscribeCustomerInfoUpdates(async (tier) => {
+            if (tier) {
+              setUserPlanState(tier);
+              await SecureStore.setItemAsync('user_plan', tier);
               syncSettingsToCloud().catch(() => {});
             }
           });

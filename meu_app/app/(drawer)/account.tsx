@@ -1,40 +1,55 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Alert, ScrollView, ActivityIndicator } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  Alert,
+  ScrollView,
+  ActivityIndicator,
+  Modal,
+  TextInput,
+} from 'react-native';
 import { auth } from '@/src/services/FirebaseConfig';
 import { sendPasswordResetEmail, deleteUser } from 'firebase/auth';
 import * as SecureStore from 'expo-secure-store';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { registerDevice } from '@/src/services/ApiService';
 import { useAppContext } from '@/src/contexts/AppContext';
 import { getFriendlyFirebaseAuthError } from '@/src/services/FirebaseAuthErrors';
-import { deleteAllUserFirestoreData } from '@/src/services/FirebaseDB';
+import { deleteAllUserFirestoreData, syncSettingsToCloud } from '@/src/services/FirebaseDB';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 
 export default function AccountScreen() {
   const { activePalette: currentColors, userPlan, setUserPlan } = useAppContext();
   const router = useRouter();
+  const insets = useSafeAreaInsets();
 
   const [loading, setLoading] = useState(false);
   const [resetLoading, setResetLoading] = useState(false);
   const [restoreLoading, setRestoreLoading] = useState(false);
-  const [daysRemaining, setDaysRemaining] = useState<number | null>(null);
-  const [deviceDetails, setDeviceDetails] = useState<string>('Dispositivo Atual');
+  const [deviceDetails, setDeviceDetails] = useState<string>('Carregando...');
+
+  // Modal Redefinir PIN Principal
+  const [pinModalVisible, setPinModalVisible] = useState(false);
+  const [currentPinInput, setCurrentPinInput] = useState('');
+  const [newPinInput, setNewPinInput] = useState('');
+  const [confirmPinInput, setConfirmPinInput] = useState('');
 
   const fetchAccountData = async () => {
     setLoading(true);
     try {
+      const savedDeviceId = await SecureStore.getItemAsync('device_id');
+      if (savedDeviceId) setDeviceDetails(savedDeviceId);
+
       const user = await registerDevice();
       if (user) {
-        const plan = (user as any).plan || 'FREE';
-        setUserPlan(plan);
-        setDeviceDetails((user as any).device_id || 'Dispositivo Atual');
-
-        if (plan === 'TRIAL' && (user as any).trial_ends_at) {
-          const endsAt = new Date((user as any).trial_ends_at);
-          const diffDays = Math.ceil((endsAt.getTime() - Date.now()) / (1000 * 60 * 60 * 24));
-          setDaysRemaining(diffDays > 0 ? diffDays : 0);
-        } else {
-          setDaysRemaining(null);
+        if ((user as any).plan && userPlan === 'FREE') {
+          setUserPlan((user as any).plan);
+        }
+        if ((user as any).device_id) {
+          setDeviceDetails((user as any).device_id);
         }
       }
     } catch (error) {
@@ -69,6 +84,30 @@ export default function AccountScreen() {
     }
   };
 
+  const handleChangeMainPin = async () => {
+    const savedPin = await SecureStore.getItemAsync('user_pin');
+    if (savedPin && currentPinInput !== savedPin) {
+      Alert.alert('PIN Incorreto', 'O PIN atual digitado não confere.');
+      return;
+    }
+    if (!/^\d{4}$/.test(newPinInput)) {
+      Alert.alert('PIN Inválido', 'O novo PIN principal deve ter exatamente 4 dígitos numéricos.');
+      return;
+    }
+    if (newPinInput !== confirmPinInput) {
+      Alert.alert('Divergência', 'A confirmação do novo PIN não coincide.');
+      return;
+    }
+
+    await SecureStore.setItemAsync('user_pin', newPinInput);
+    syncSettingsToCloud().catch(() => {});
+    setPinModalVisible(false);
+    setCurrentPinInput('');
+    setNewPinInput('');
+    setConfirmPinInput('');
+    Alert.alert('PIN Atualizado', 'Seu PIN principal foi alterado e sincronizado com o Portal Web.');
+  };
+
   const handleRestoreFromCloud = async () => {
     Alert.alert(
       'Restaurar Backup da Nuvem',
@@ -87,7 +126,9 @@ export default function AccountScreen() {
               } else {
                 Alert.alert(
                   'Restauração Concluída',
-                  `Baixados: ${res.downloaded}\nJá no aparelho: ${res.skipped}${res.failed > 0 ? `\nFalhas: ${res.failed}` : ''}`
+                  `Baixados: ${res.downloaded}\nJá no aparelho: ${res.skipped}${
+                    res.failed > 0 ? `\nFalhas: ${res.failed}` : ''
+                  }`
                 );
               }
             } catch (e: any) {
@@ -129,7 +170,6 @@ export default function AccountScreen() {
                 try {
                   await deleteUser(currentUser);
                 } catch (delErr: any) {
-                  // Se exigir login recente, desconecta após limpar dados
                   await auth.signOut();
                   Alert.alert(
                     'Dados Apagados',
@@ -151,167 +191,173 @@ export default function AccountScreen() {
     );
   };
 
-  const getPlanBadgeStyle = () => {
-    if (userPlan === 'PRO') {
-      return { backgroundColor: '#FFD700', color: '#000' };
-    }
-    if (userPlan === 'TRIAL') {
-      return { backgroundColor: '#FF9F0A', color: '#FFF' };
-    }
-    return { backgroundColor: '#333', color: '#FFF' };
-  };
+  const planUpper = (userPlan || 'FREE').toUpperCase();
+  const isUltra = planUpper === 'ULTRA';
+  const isPro = planUpper === 'PRO';
 
-  if (loading && !userPlan) {
-    return (
-      <View style={[styles.centered, { backgroundColor: currentColors.background }]}>
-        <ActivityIndicator size="large" color={currentColors.tint} />
-      </View>
-    );
-  }
+  const badgeStyle = isUltra
+    ? { backgroundColor: '#00F5A0', color: '#000000', label: '💎 ULTRA' }
+    : isPro
+    ? { backgroundColor: '#FFD700', color: '#000000', label: '👑 PRO VIP' }
+    : { backgroundColor: '#2B2B2B', color: '#FFFFFF', label: 'BÁSICO' };
 
   const currentUserEmail = auth.currentUser?.email || 'Não autenticado';
 
   return (
-    <ScrollView style={[styles.container, { backgroundColor: currentColors.background }]} contentContainerStyle={{ paddingBottom: 100 }}>
+    <ScrollView
+      style={[styles.container, { backgroundColor: currentColors.background }]}
+      contentContainerStyle={{
+        paddingHorizontal: 18,
+        paddingTop: 18,
+        paddingBottom: Math.max(insets.bottom, 24) + 34,
+      }}
+      showsVerticalScrollIndicator={false}
+    >
       {/* Header */}
       <View style={styles.header}>
         <Text style={[styles.title, { color: currentColors.text }]}>GERENCIAR CONTA</Text>
-        <Text style={[styles.subtitle, { color: currentColors.textSecondary }]}>Configurações de perfil, nuvem e segurança</Text>
+        <Text style={[styles.subtitle, { color: currentColors.textSecondary }]}>
+          Configurações de perfil e segurança
+        </Text>
       </View>
 
-      {/* Info Card */}
-      <View style={[styles.card, { backgroundColor: currentColors.surface, borderColor: currentColors.border }]}>
+      {/* Profile Card */}
+      <View
+        style={[
+          styles.card,
+          { backgroundColor: currentColors.surface, borderColor: currentColors.border },
+        ]}
+      >
         <View style={styles.profileHeader}>
-          <View style={[styles.avatarGlow, { backgroundColor: userPlan === 'PRO' ? 'rgba(255, 215, 0, 0.2)' : 'rgba(255, 0, 51, 0.2)' }]}>
-            <Ionicons name="person" size={40} color={userPlan === 'PRO' ? '#FFD700' : currentColors.tint} />
+          <View style={styles.avatarCircle}>
+            <Ionicons name="person" size={38} color="#FF0033" />
           </View>
           <View style={styles.profileDetails}>
-            <Text style={[styles.emailText, { color: currentColors.text }]} numberOfLines={1}>{currentUserEmail}</Text>
-            <View style={{ flexDirection: 'row', marginTop: 6, alignItems: 'center' }}>
-              <View style={[styles.badge, getPlanBadgeStyle()]}>
-                <Text style={[styles.badgeText, { color: getPlanBadgeStyle().color }]}>
-                  {userPlan === 'PRO' ? '👑 PRO VIP' : userPlan === 'TRIAL' ? '⏰ TESTE' : 'BÁSICO'}
+            <Text style={[styles.emailText, { color: currentColors.text }]} numberOfLines={1}>
+              {currentUserEmail}
+            </Text>
+            <View style={{ flexDirection: 'row', marginTop: 6 }}>
+              <View style={[styles.badge, { backgroundColor: badgeStyle.backgroundColor }]}>
+                <Text style={[styles.badgeText, { color: badgeStyle.color }]}>
+                  {badgeStyle.label}
                 </Text>
               </View>
             </View>
           </View>
         </View>
 
-        <View style={styles.divider} />
+        <View style={[styles.divider, { backgroundColor: currentColors.border }]} />
+
         <View style={styles.infoRow}>
           <Text style={[styles.infoLabel, { color: currentColors.textSecondary }]}>Plano Atual</Text>
           <Text style={[styles.infoValue, { color: currentColors.text }]}>
-            {userPlan === 'PRO' ? 'Acesso Total Militar' : userPlan === 'TRIAL' ? 'Período de Experiência' : 'Gratuito'}
+            {isUltra
+              ? 'Extremo (ULTRA)'
+              : isPro
+              ? 'Avançado (PRO)'
+              : 'Gratuito (Limitado)'}
           </Text>
         </View>
 
-        {daysRemaining !== null && (
-          <View style={styles.infoRow}>
-            <Text style={[styles.infoLabel, { color: currentColors.textSecondary }]}>Tempo Restante</Text>
-            <Text style={[styles.infoValue, { color: '#FF9F0A', fontFamily: 'SpaceGrotesk_700Bold' }]}>
-              {daysRemaining} {daysRemaining === 1 ? 'dia' : 'dias'}
-            </Text>
-          </View>
-        )}
-
-        {userPlan === 'FREE' && (
+        {!isUltra && (
           <TouchableOpacity
-            style={[styles.upgradeButton, { backgroundColor: currentColors.tint }]}
+            style={styles.upgradeButton}
             onPress={() => router.push('/paywall')}
-            activeOpacity={0.8}
+            activeOpacity={0.85}
           >
-            <Ionicons name="sparkles" size={16} color="#000" style={{ marginRight: 6 }} />
-            <Text style={styles.upgradeButtonText}>FAZER UPGRADE PARA PRO</Text>
+            <Ionicons name="sparkles" size={16} color="#000000" style={{ marginRight: 8 }} />
+            <Text style={styles.upgradeButtonText}>
+              {isPro ? 'FAZER UPGRADE PARA ULTRA' : 'FAZER UPGRADE PARA PRO'}
+            </Text>
           </TouchableOpacity>
         )}
       </View>
 
-      {/* Cloud Multi-Device & Desktop Backup Card */}
-      <Text style={styles.sectionHeader}>NUVEM & MULTI-DISPOSITIVO</Text>
-      <View style={[styles.card, { backgroundColor: currentColors.surface, borderColor: currentColors.border }]}>
-        <TouchableOpacity style={styles.actionRow} onPress={handleRestoreFromCloud} disabled={restoreLoading}>
-          <View style={styles.actionIconContainer}>
-            <Ionicons name="cloud-download-outline" size={20} color="#00D8FF" />
-          </View>
-          <View style={{ flex: 1 }}>
-            <Text style={[styles.actionText, { color: currentColors.text }]}>Baixar Tudo da Nuvem</Text>
-            <Text style={{ color: currentColors.textSecondary, fontSize: 12, marginTop: 2 }}>
-              Restaura todos os álbuns e arquivos da conta neste celular
-            </Text>
-          </View>
-          {restoreLoading ? (
-            <ActivityIndicator size="small" color="#00D8FF" />
-          ) : (
-            <Ionicons name="chevron-forward" size={20} color={currentColors.textSecondary} />
-          )}
-        </TouchableOpacity>
-
-        <View style={styles.divider} />
-
-        <View style={styles.actionRow}>
-          <View style={styles.actionIconContainer}>
-            <Ionicons name="desktop-outline" size={20} color={currentColors.tint} />
-          </View>
-          <View style={{ flex: 1 }}>
-            <Text style={[styles.actionText, { color: currentColors.text }]}>Backup Completo no Desktop</Text>
-            <Text style={{ color: currentColors.textSecondary, fontSize: 12, marginTop: 2 }}>
-              Entre com este mesmo e-mail na Homepage StashFlix pelo computador para baixar todo o backup em .ZIP
-            </Text>
-          </View>
-        </View>
-      </View>
-
-      {/* Security Actions Card */}
-      <Text style={styles.sectionHeader}>AÇÕES E SEGURANÇA</Text>
-      <View style={[styles.card, { backgroundColor: currentColors.surface, borderColor: currentColors.border }]}>
+      {/* AÇÕES E SEGURANÇA */}
+      <Text style={[styles.sectionHeader, { color: currentColors.textSecondary }]}>
+        AÇÕES E SEGURANÇA
+      </Text>
+      <View
+        style={[
+          styles.card,
+          { backgroundColor: currentColors.surface, borderColor: currentColors.border },
+        ]}
+      >
+        {/* Redefinir Senha */}
         <TouchableOpacity style={styles.actionRow} onPress={handleResetPassword} disabled={resetLoading}>
           <View style={styles.actionIconContainer}>
-            <Ionicons name="key-sharp" size={20} color={currentColors.tint} />
+            <Ionicons name="key" size={18} color="#FF0033" />
           </View>
           <View style={{ flex: 1 }}>
             <Text style={[styles.actionText, { color: currentColors.text }]}>Redefinir Senha</Text>
-            <Text style={{ color: currentColors.textSecondary, fontSize: 12, marginTop: 2 }}>
-              Enviar e-mail de recuperação para atualizar credenciais
+            <Text style={[styles.actionSub, { color: currentColors.textSecondary }]}>
+              Enviar e-mail para atualizar credenciais
             </Text>
           </View>
           {resetLoading ? (
-            <ActivityIndicator size="small" color={currentColors.tint} />
+            <ActivityIndicator size="small" color="#FF0033" />
           ) : (
-            <Ionicons name="chevron-forward" size={20} color={currentColors.textSecondary} />
+            <Ionicons name="chevron-forward" size={18} color={currentColors.textSecondary} />
           )}
         </TouchableOpacity>
 
-        <View style={styles.divider} />
+        <View style={[styles.divider, { backgroundColor: currentColors.border }]} />
 
-        <View style={styles.actionRow}>
+        {/* Redefinir PIN Principal */}
+        <TouchableOpacity style={styles.actionRow} onPress={() => setPinModalVisible(true)}>
           <View style={styles.actionIconContainer}>
-            <Ionicons name="shield-checkmark" size={20} color="#00FF66" />
+            <Ionicons name="keypad" size={18} color="#FF0033" />
           </View>
           <View style={{ flex: 1 }}>
-            <Text style={[styles.actionText, { color: currentColors.text }]}>Criptografia On-Device</Text>
-            <Text style={{ color: currentColors.textSecondary, fontSize: 12, marginTop: 2 }}>
-              AES-256-CBC ativo e protegendo o cofre
+            <Text style={[styles.actionText, { color: currentColors.text }]}>
+              Redefinir PIN Principal
+            </Text>
+            <Text style={[styles.actionSub, { color: currentColors.textSecondary }]}>
+              Alterar senha de acesso ao cofre
             </Text>
           </View>
-          <Text style={{ color: '#00FF66', fontSize: 12, fontFamily: 'SpaceGrotesk_700Bold' }}>ATIVO</Text>
-        </View>
+          <Ionicons name="chevron-forward" size={18} color={currentColors.textSecondary} />
+        </TouchableOpacity>
 
-        <View style={styles.divider} />
+        <View style={[styles.divider, { backgroundColor: currentColors.border }]} />
 
+        {/* Criptografia On-Device */}
         <View style={styles.actionRow}>
           <View style={styles.actionIconContainer}>
-            <Ionicons name="phone-portrait-outline" size={20} color={currentColors.text} />
+            <Ionicons name="shield-checkmark" size={18} color="#10B981" />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={[styles.actionText, { color: currentColors.text }]}>
+              Criptografia On-Device
+            </Text>
+            <Text style={[styles.actionSub, { color: currentColors.textSecondary }]}>
+              AES-256 bits ativo e protegendo
+            </Text>
+          </View>
+          <Text style={styles.activeGreen}>ATIVO</Text>
+        </View>
+
+        <View style={[styles.divider, { backgroundColor: currentColors.border }]} />
+
+        {/* ID do Dispositivo */}
+        <View style={styles.actionRow}>
+          <View style={styles.actionIconContainer}>
+            <Ionicons name="phone-portrait-outline" size={18} color="#E5E7EB" />
           </View>
           <View style={{ flex: 1 }}>
             <Text style={[styles.actionText, { color: currentColors.text }]}>ID do Dispositivo</Text>
-            <Text style={{ color: currentColors.textSecondary, fontSize: 11, marginTop: 2 }} numberOfLines={1}>
+            <Text
+              style={[styles.actionSub, { color: currentColors.textSecondary }]}
+              numberOfLines={1}
+            >
               {deviceDetails}
             </Text>
           </View>
         </View>
 
-        <View style={styles.divider} />
+        <View style={[styles.divider, { backgroundColor: currentColors.border }]} />
 
+        {/* Sair da Conta */}
         <TouchableOpacity
           style={styles.actionRow}
           onPress={async () => {
@@ -324,21 +370,76 @@ export default function AccountScreen() {
           }}
         >
           <View style={styles.actionIconContainer}>
-            <Ionicons name="log-out-outline" size={20} color={currentColors.tint} />
+            <Ionicons name="log-out-outline" size={18} color="#FF0033" />
           </View>
           <View style={{ flex: 1 }}>
             <Text style={[styles.actionText, { color: currentColors.text }]}>Sair da Conta</Text>
-            <Text style={{ color: currentColors.textSecondary, fontSize: 12, marginTop: 2 }}>
-              Encerrar sessão neste dispositivo
+            <Text style={[styles.actionSub, { color: currentColors.textSecondary }]}>
+              Encerrar sessão no dispositivo
             </Text>
           </View>
-          <Ionicons name="chevron-forward" size={20} color={currentColors.textSecondary} />
+          <Ionicons name="chevron-forward" size={18} color={currentColors.textSecondary} />
         </TouchableOpacity>
       </View>
 
-      {/* Danger Zone */}
+      {/* NUVEM & MULTI-DISPOSITIVO */}
+      <Text style={[styles.sectionHeader, { color: currentColors.textSecondary }]}>
+        NUVEM & MULTI-DISPOSITIVO
+      </Text>
+      <View
+        style={[
+          styles.card,
+          { backgroundColor: currentColors.surface, borderColor: currentColors.border },
+        ]}
+      >
+        <TouchableOpacity
+          style={styles.actionRow}
+          onPress={handleRestoreFromCloud}
+          disabled={restoreLoading}
+        >
+          <View style={styles.actionIconContainer}>
+            <Ionicons name="cloud-download-outline" size={18} color="#00D8FF" />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={[styles.actionText, { color: currentColors.text }]}>
+              Baixar Tudo da Nuvem
+            </Text>
+            <Text style={[styles.actionSub, { color: currentColors.textSecondary }]}>
+              Restaura álbuns e arquivos da conta neste celular
+            </Text>
+          </View>
+          {restoreLoading ? (
+            <ActivityIndicator size="small" color="#00D8FF" />
+          ) : (
+            <Ionicons name="chevron-forward" size={18} color={currentColors.textSecondary} />
+          )}
+        </TouchableOpacity>
+
+        <View style={[styles.divider, { backgroundColor: currentColors.border }]} />
+
+        <View style={styles.actionRow}>
+          <View style={styles.actionIconContainer}>
+            <Ionicons name="desktop-outline" size={18} color="#FF0033" />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={[styles.actionText, { color: currentColors.text }]}>
+              Backup Completo no Desktop
+            </Text>
+            <Text style={[styles.actionSub, { color: currentColors.textSecondary }]}>
+              Acesse stashflixapp.web.app no PC para gerenciar e baixar o backup em .ZIP
+            </Text>
+          </View>
+        </View>
+      </View>
+
+      {/* ZONA DE PERIGO */}
       <Text style={[styles.sectionHeader, { color: '#FF0033' }]}>ZONA DE PERIGO</Text>
-      <TouchableOpacity style={styles.nukeButton} onPress={handleNukeAccount} activeOpacity={0.8} disabled={loading}>
+      <TouchableOpacity
+        style={styles.nukeButton}
+        onPress={handleNukeAccount}
+        activeOpacity={0.85}
+        disabled={loading}
+      >
         {loading ? (
           <ActivityIndicator color="#FF0033" />
         ) : (
@@ -348,33 +449,281 @@ export default function AccountScreen() {
           </>
         )}
       </TouchableOpacity>
+
+      {/* Modal Redefinir PIN Principal */}
+      <Modal visible={pinModalVisible} transparent animationType="fade">
+        <View style={styles.modalOverlay}>
+          <View
+            style={[
+              styles.modalCard,
+              { backgroundColor: currentColors.surface, borderColor: currentColors.border },
+            ]}
+          >
+            <Text style={[styles.modalTitle, { color: currentColors.text }]}>
+              Redefinir PIN Principal
+            </Text>
+            <Text style={[styles.modalSub, { color: currentColors.textSecondary }]}>
+              Informe seu PIN atual e escolha o novo código de 4 dígitos.
+            </Text>
+
+            <TextInput
+              style={[
+                styles.modalInput,
+                {
+                  backgroundColor: currentColors.background,
+                  color: currentColors.text,
+                  borderColor: currentColors.border,
+                },
+              ]}
+              placeholder="PIN Atual (4 dígitos)"
+              placeholderTextColor="#6B7280"
+              keyboardType="number-pad"
+              maxLength={4}
+              secureTextEntry
+              value={currentPinInput}
+              onChangeText={setCurrentPinInput}
+            />
+            <TextInput
+              style={[
+                styles.modalInput,
+                {
+                  backgroundColor: currentColors.background,
+                  color: currentColors.text,
+                  borderColor: currentColors.border,
+                },
+              ]}
+              placeholder="Novo PIN (4 dígitos)"
+              placeholderTextColor="#6B7280"
+              keyboardType="number-pad"
+              maxLength={4}
+              secureTextEntry
+              value={newPinInput}
+              onChangeText={setNewPinInput}
+            />
+            <TextInput
+              style={[
+                styles.modalInput,
+                {
+                  backgroundColor: currentColors.background,
+                  color: currentColors.text,
+                  borderColor: currentColors.border,
+                },
+              ]}
+              placeholder="Confirmar Novo PIN"
+              placeholderTextColor="#6B7280"
+              keyboardType="number-pad"
+              maxLength={4}
+              secureTextEntry
+              value={confirmPinInput}
+              onChangeText={setConfirmPinInput}
+            />
+
+            <View style={styles.modalActions}>
+              <TouchableOpacity
+                onPress={() => {
+                  setPinModalVisible(false);
+                  setCurrentPinInput('');
+                  setNewPinInput('');
+                  setConfirmPinInput('');
+                }}
+                style={{ padding: 12 }}
+              >
+                <Text style={{ color: currentColors.textSecondary, fontFamily: 'Inter_600SemiBold' }}>
+                  Cancelar
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={styles.modalSaveBtn} onPress={handleChangeMainPin}>
+                <Text style={{ color: '#FFFFFF', fontFamily: 'SpaceGrotesk_700Bold' }}>
+                  Salvar PIN
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: 20, paddingTop: 60 },
-  centered: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-  header: { paddingBottom: 25 },
-  title: { fontSize: 24, fontFamily: 'SpaceGrotesk_700Bold', letterSpacing: 2 },
-  subtitle: { fontSize: 14, fontFamily: 'Inter_400Regular', marginTop: 5, letterSpacing: 1 },
-  card: { borderRadius: 16, borderWidth: 1, padding: 20, marginBottom: 25 },
-  profileHeader: { flexDirection: 'row', alignItems: 'center' },
-  avatarGlow: { width: 70, height: 70, borderRadius: 35, justifyContent: 'center', alignItems: 'center' },
-  profileDetails: { flex: 1, marginLeft: 15 },
-  emailText: { fontSize: 18, fontFamily: 'SpaceGrotesk_700Bold', letterSpacing: 0.5 },
-  badge: { paddingHorizontal: 12, paddingVertical: 4, borderRadius: 20 },
-  badgeText: { fontSize: 11, fontFamily: 'SpaceGrotesk_700Bold', letterSpacing: 1 },
-  divider: { height: 1, backgroundColor: '#1F1F1F', marginVertical: 15 },
-  infoRow: { flexDirection: 'row', justifyContent: 'space-between', marginVertical: 8 },
-  infoLabel: { fontSize: 14, fontFamily: 'Inter_400Regular' },
-  infoValue: { fontSize: 14, fontFamily: 'Inter_600SemiBold' },
-  upgradeButton: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', marginTop: 15, padding: 14, borderRadius: 8 },
-  upgradeButtonText: { color: '#000', fontFamily: 'SpaceGrotesk_700Bold', fontSize: 12, letterSpacing: 1 },
-  sectionHeader: { fontSize: 12, fontFamily: 'SpaceGrotesk_700Bold', letterSpacing: 2, marginBottom: 12, marginLeft: 5, color: '#666' },
-  actionRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 5 },
-  actionIconContainer: { width: 36, height: 36, borderRadius: 8, backgroundColor: '#141414', justifyContent: 'center', alignItems: 'center', marginRight: 12 },
-  actionText: { fontSize: 15, fontFamily: 'Inter_600SemiBold' },
-  nukeButton: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', backgroundColor: '#000', borderWidth: 2, borderColor: '#FF0033', padding: 20, borderRadius: 8, borderStyle: 'dashed', marginTop: 10 },
-  nukeText: { color: '#FF0033', fontFamily: 'SpaceGrotesk_700Bold', fontSize: 13, letterSpacing: 1.5 },
+  container: { flex: 1 },
+  header: { marginBottom: 22 },
+  title: {
+    fontSize: 24,
+    fontFamily: 'SpaceGrotesk_700Bold',
+    letterSpacing: 1.5,
+  },
+  subtitle: {
+    fontSize: 14,
+    fontFamily: 'Inter_400Regular',
+    marginTop: 4,
+  },
+  card: {
+    borderRadius: 18,
+    borderWidth: 1,
+    padding: 18,
+    marginBottom: 24,
+  },
+  profileHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  avatarCircle: {
+    width: 68,
+    height: 68,
+    borderRadius: 34,
+    backgroundColor: 'rgba(255, 0, 51, 0.16)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  profileDetails: {
+    flex: 1,
+    marginLeft: 16,
+  },
+  emailText: {
+    fontSize: 17,
+    fontFamily: 'SpaceGrotesk_700Bold',
+  },
+  badge: {
+    paddingHorizontal: 12,
+    paddingVertical: 4,
+    borderRadius: 16,
+  },
+  badgeText: {
+    fontSize: 11,
+    fontFamily: 'SpaceGrotesk_700Bold',
+    letterSpacing: 1,
+  },
+  divider: {
+    height: 1,
+    marginVertical: 14,
+    opacity: 0.45,
+  },
+  infoRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginVertical: 4,
+  },
+  infoLabel: {
+    fontSize: 14,
+    fontFamily: 'Inter_400Regular',
+  },
+  infoValue: {
+    fontSize: 14,
+    fontFamily: 'Inter_600SemiBold',
+  },
+  upgradeButton: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginTop: 16,
+    paddingVertical: 14,
+    borderRadius: 10,
+    backgroundColor: '#FF0033',
+  },
+  upgradeButtonText: {
+    color: '#000000',
+    fontFamily: 'SpaceGrotesk_700Bold',
+    fontSize: 12.5,
+    letterSpacing: 1,
+  },
+  sectionHeader: {
+    fontSize: 12,
+    fontFamily: 'SpaceGrotesk_700Bold',
+    letterSpacing: 1.8,
+    marginBottom: 10,
+    marginLeft: 4,
+  },
+  actionRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 4,
+  },
+  actionIconContainer: {
+    width: 38,
+    height: 38,
+    borderRadius: 10,
+    backgroundColor: '#111111',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 14,
+  },
+  actionText: {
+    fontSize: 15,
+    fontFamily: 'Inter_600SemiBold',
+  },
+  actionSub: {
+    fontSize: 12,
+    fontFamily: 'Inter_400Regular',
+    marginTop: 2,
+  },
+  activeGreen: {
+    color: '#10B981',
+    fontSize: 12,
+    fontFamily: 'SpaceGrotesk_700Bold',
+    letterSpacing: 0.8,
+  },
+  nukeButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#050505',
+    borderWidth: 2,
+    borderColor: '#FF0033',
+    borderStyle: 'dashed',
+    paddingVertical: 18,
+    borderRadius: 12,
+    marginTop: 4,
+  },
+  nukeText: {
+    color: '#FF0033',
+    fontFamily: 'SpaceGrotesk_700Bold',
+    fontSize: 13,
+    letterSpacing: 1.4,
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.8)',
+    justifyContent: 'center',
+    padding: 22,
+  },
+  modalCard: {
+    borderRadius: 18,
+    borderWidth: 1,
+    padding: 22,
+  },
+  modalTitle: {
+    fontSize: 18,
+    fontFamily: 'SpaceGrotesk_700Bold',
+    marginBottom: 6,
+  },
+  modalSub: {
+    fontSize: 13,
+    fontFamily: 'Inter_400Regular',
+    marginBottom: 16,
+    lineHeight: 19,
+  },
+  modalInput: {
+    borderWidth: 1,
+    borderRadius: 10,
+    padding: 13,
+    fontSize: 15,
+    marginBottom: 10,
+    textAlign: 'center',
+    letterSpacing: 6,
+    fontFamily: 'SpaceGrotesk_700Bold',
+  },
+  modalActions: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    gap: 10,
+    marginTop: 8,
+  },
+  modalSaveBtn: {
+    backgroundColor: '#FF0033',
+    paddingHorizontal: 20,
+    paddingVertical: 12,
+    borderRadius: 10,
+  },
 });

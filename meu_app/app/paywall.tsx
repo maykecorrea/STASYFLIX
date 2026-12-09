@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import {
   View,
   Text,
@@ -9,11 +9,19 @@ import {
   ScrollView,
   ActivityIndicator,
 } from 'react-native';
-import { useRouter } from 'expo-router';
-import Animated, { useSharedValue, useAnimatedStyle, withRepeat, withTiming, Easing } from 'react-native-reanimated';
+import { useRouter, useLocalSearchParams } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Animated, {
+  useSharedValue,
+  useAnimatedStyle,
+  withRepeat,
+  withTiming,
+  Easing,
+} from 'react-native-reanimated';
 import { StatusBar } from 'expo-status-bar';
+import { Ionicons } from '@expo/vector-icons';
+import * as WebBrowser from 'expo-web-browser';
 import { PurchasesPackage } from 'react-native-purchases';
-import { startTrial } from '@/src/services/ApiService';
 import { useAppContext } from '@/src/contexts/AppContext';
 import {
   getAvailablePackages,
@@ -23,65 +31,105 @@ import {
 
 const { width } = Dimensions.get('window');
 
-function getPackagePeriodLabel(pkg: PurchasesPackage): string {
-  switch (pkg.packageType) {
-    case 'ANNUAL':
-      return 'PLANO ANUAL';
-    case 'MONTHLY':
-      return 'PLANO MENSAL';
-    case 'WEEKLY':
-      return 'PLANO SEMANAL';
-    case 'LIFETIME':
-      return 'ACESSO VITALÍCIO';
-    case 'SIX_MONTH':
-      return 'SEMESTRAL';
-    case 'THREE_MONTH':
-      return 'TRIMESTRAL';
-    default:
-      return pkg.product.title || pkg.identifier.toUpperCase();
-  }
+const PRO_FEATURES = [
+  'Sem anúncios',
+  'Armazenamento em Nuvem (10 GB)',
+  'Cofres ilimitados',
+  'Cofre Falso (Isca com PIN Alternativo)',
+  'Personalização (Temas e Teclado)',
+  'Proteção contra Intrusos (Foto e Alarme sonoro)',
+  'Lixeira estendida (30 dias)',
+];
+
+const ULTRA_FEATURES = [
+  'Tudo do Plano PRO',
+  'Armazenamento em Nuvem (100 GB)',
+  'Evidência em Áudio e Vídeo',
+  'Camuflagem (Calculadora, Navegador e Crash)',
+  'Camuflagem de Ícone e Nome (Exclusivo ULTRA)',
+  'PIN de Emergência',
+  'Proteção por Inatividade',
+  'Lixeira máxima (90 dias)',
+  'Suporte prioritário 24h',
+];
+
+const FALLBACK_PRICES = {
+  pro: {
+    monthly: 'R$ 25,99 / mês',
+    annual: 'R$ 179,99 / ano',
+  },
+  ultra: {
+    monthly: 'R$ 50,99 / mês',
+    annual: 'R$ 359,99 / ano',
+  },
+};
+
+function findMatchingPackage(
+  packages: PurchasesPackage[],
+  tier: 'pro' | 'ultra',
+  period: 'monthly' | 'annual'
+): PurchasesPackage | null {
+  if (!packages || packages.length === 0) return null;
+
+  const isPeriodMatch = (pkg: PurchasesPackage) => {
+    const id = `${pkg.identifier}_${pkg.product.identifier}`.toLowerCase();
+    if (period === 'annual') {
+      return pkg.packageType === 'ANNUAL' || id.includes('annual') || id.includes('year') || id.includes('anual');
+    }
+    return pkg.packageType === 'MONTHLY' || id.includes('month') || id.includes('mensal');
+  };
+
+  const isTierMatch = (pkg: PurchasesPackage) => {
+    const text = `${pkg.identifier}_${pkg.product.identifier}_${pkg.product.title || ''}`.toLowerCase();
+    if (tier === 'ultra') return text.includes('ultra');
+    return text.includes('pro') || !text.includes('ultra');
+  };
+
+  // 1. Exact tier + period match
+  const exact = packages.find((p) => isTierMatch(p) && isPeriodMatch(p));
+  if (exact) return exact;
+
+  // 2. Period match only
+  const periodOnly = packages.find((p) => isPeriodMatch(p));
+  if (periodOnly) return periodOnly;
+
+  // 3. Tier match only
+  const tierOnly = packages.find((p) => isTierMatch(p));
+  if (tierOnly) return tierOnly;
+
+  return packages[0];
 }
 
 export default function PaywallScreen() {
   const router = useRouter();
-  const { activePalette: theme, setUserPlan } = useAppContext();
+  const insets = useSafeAreaInsets();
+  const params = useLocalSearchParams<{ tier?: string }>();
+  const { setUserPlan } = useAppContext();
 
+  const initialTier = params.tier?.toLowerCase() === 'ultra' ? 'ultra' : 'pro';
+  const [selectedTier, setSelectedTier] = useState<'pro' | 'ultra'>(initialTier);
+  const [selectedPeriod, setSelectedPeriod] = useState<'monthly' | 'annual'>('monthly');
   const [loading, setLoading] = useState(false);
-  const [fetchingPackages, setFetchingPackages] = useState(true);
   const [packages, setPackages] = useState<PurchasesPackage[]>([]);
-  const [selectedPkgId, setSelectedPkgId] = useState<string | null>(null);
 
   const shimmerOffset = useSharedValue(-width);
-  const pulseValue = useSharedValue(0.35);
-
-  const loadOfferings = async () => {
-    setFetchingPackages(true);
-    try {
-      const available = await getAvailablePackages();
-      setPackages(available);
-      if (available.length > 0) {
-        const preferred =
-          available.find((p) => p.packageType === 'ANNUAL') || available[0];
-        setSelectedPkgId(preferred.identifier);
-      }
-    } finally {
-      setFetchingPackages(false);
-    }
-  };
+  const pulseValue = useSharedValue(0.45);
 
   useEffect(() => {
     shimmerOffset.value = withRepeat(
-      withTiming(width, { duration: 2500, easing: Easing.linear }),
+      withTiming(width * 1.4, { duration: 2400, easing: Easing.linear }),
       -1,
       false
     );
     pulseValue.value = withRepeat(
-      withTiming(1.0, { duration: 2000, easing: Easing.inOut(Easing.ease) }),
+      withTiming(1.0, { duration: 1900, easing: Easing.inOut(Easing.ease) }),
       -1,
       true
     );
 
-    loadOfferings();
+    getAvailablePackages()
+      .then((available) => setPackages(available))
+      .catch(() => {});
   }, []);
 
   const shimmerStyle = useAnimatedStyle(() => ({
@@ -92,47 +140,55 @@ export default function PaywallScreen() {
     opacity: pulseValue.value,
   }));
 
-  const selectedPackage =
-    packages.find((p) => p.identifier === selectedPkgId) || packages[0] || null;
+  const isUltra = selectedTier === 'ultra';
+  const accentColor = isUltra ? '#00F5A0' : '#FFD700';
+  const ctaBgColor = isUltra ? '#00F5A0' : '#FF0033';
+  const cardBgColor = isUltra ? '#071410' : '#121008';
+  const cardBorderColor = isUltra ? 'rgba(0, 245, 160, 0.28)' : 'rgba(255, 215, 0, 0.28)';
+  const features = isUltra ? ULTRA_FEATURES : PRO_FEATURES;
 
-  const handleStartTrial = async () => {
-    setLoading(true);
-    try {
-      const result = await startTrial();
-      if (result && result.user) {
-        await setUserPlan(result.user.plan);
-        Alert.alert('Teste Ativado', 'Período de teste de 7 dias ativado com sucesso!');
-        router.back();
-      } else {
-        await setUserPlan('TRIAL');
-        Alert.alert('Teste Ativado', 'Período de teste de 7 dias ativado na sua conta.');
-        router.back();
+  const matchedPackage = useMemo(
+    () => findMatchingPackage(packages, selectedTier, selectedPeriod),
+    [packages, selectedTier, selectedPeriod]
+  );
+
+  const priceDisplay = useMemo(() => {
+    if (matchedPackage) {
+      const id = `${matchedPackage.identifier}_${matchedPackage.product.identifier}`.toLowerCase();
+      const matchesRequestedTier = isUltra ? id.includes('ultra') : !id.includes('ultra');
+      if (matchesRequestedTier && matchedPackage.product?.priceString) {
+        const suffix = selectedPeriod === 'annual' ? ' / ano' : ' / mês';
+        return `${matchedPackage.product.priceString}${suffix}`;
       }
-    } catch {
-      Alert.alert('Erro', 'Não foi possível ativar o período de teste.');
-    } finally {
-      setLoading(false);
     }
-  };
+    return FALLBACK_PRICES[selectedTier][selectedPeriod];
+  }, [matchedPackage, isUltra, selectedTier, selectedPeriod]);
 
-  const handleUpgrade = async () => {
-    if (!selectedPackage) {
+  const handleSubscribe = async () => {
+    if (!matchedPackage) {
       Alert.alert(
-        'Planos Indisponíveis',
-        'Não foi possível carregar os produtos da Google Play Store agora. Verifique sua conexão e se o aplicativo foi instalado via faixa de testes ou Play Store.'
+        'Planos da Loja Indisponíveis',
+        'Não foi possível conectar aos produtos da Google Play Store agora. Verifique sua conexão e se o app foi instalado pela Play Store ou faixa de testes.'
       );
       return;
     }
 
     setLoading(true);
     try {
-      const { active } = await purchaseSubscriptionPackage(selectedPackage);
+      const { active, tier } = await purchaseSubscriptionPackage(matchedPackage);
       if (active) {
-        await setUserPlan('PRO');
-        Alert.alert('Bem-vindo ao PRO!', 'Sua assinatura StashFlix PRO foi ativada com sucesso!');
+        const finalPlan = tier || (isUltra ? 'ULTRA' : 'PRO');
+        await setUserPlan(finalPlan);
+        Alert.alert(
+          `Bem-vindo ao ${finalPlan}!`,
+          `Sua assinatura StashFlix ${finalPlan} foi ativada com sucesso!`
+        );
         router.back();
       } else {
-        Alert.alert('Compra Concluída', 'Pagamento registrado, mas o benefício PRO ainda está sincronizando. Tente restaurar compras em instantes.');
+        Alert.alert(
+          'Compra Registrada',
+          'O pagamento foi processado e está sincronizando com sua conta. Toque em "Restaurar Compras" em instantes caso não atualize automaticamente.'
+        );
       }
     } catch (e: any) {
       if (!e?.userCancelled) {
@@ -146,13 +202,20 @@ export default function PaywallScreen() {
   const handleRestorePurchases = async () => {
     setLoading(true);
     try {
-      const { active } = await restoreUserPurchases();
+      const { active, tier } = await restoreUserPurchases();
       if (active) {
-        await setUserPlan('PRO');
-        Alert.alert('Assinatura Restaurada', 'Seu acesso StashFlix PRO foi restaurado com sucesso!');
+        const finalPlan = tier || 'PRO';
+        await setUserPlan(finalPlan);
+        Alert.alert(
+          'Assinatura Restaurada',
+          `Seu acesso StashFlix ${finalPlan} foi restaurado com sucesso!`
+        );
         router.back();
       } else {
-        Alert.alert('Nenhuma Assinatura Ativa', 'Não encontramos nenhuma assinatura PRO ativa vinculada à sua conta da loja.');
+        Alert.alert(
+          'Nenhuma Assinatura Ativa',
+          'Não encontramos nenhuma assinatura ativa vinculada à sua conta da loja.'
+        );
       }
     } catch (e: any) {
       Alert.alert('Erro', e?.message || 'Não foi possível restaurar compras agora.');
@@ -161,234 +224,373 @@ export default function PaywallScreen() {
     }
   };
 
-  return (
-    <View style={[styles.container, { backgroundColor: '#050000' }]}>
-      <StatusBar style="light" />
-      <View style={styles.glowBackground} />
+  const openLegalUrl = (url: string) => {
+    WebBrowser.openBrowserAsync(url).catch(() => {});
+  };
 
-      <TouchableOpacity onPress={() => router.back()} style={styles.closeButton}>
-        <Text style={styles.closeText}>✕</Text>
-      </TouchableOpacity>
+  return (
+    <View style={[styles.container, { backgroundColor: isUltra ? '#020B08' : '#080602' }]}>
+      <StatusBar style="light" />
+
+      {/* Top radial ambient glow */}
+      <View
+        style={[
+          styles.glowBackground,
+          { backgroundColor: isUltra ? 'rgba(0, 245, 160, 0.14)' : 'rgba(255, 215, 0, 0.14)' },
+        ]}
+      />
+
+      {/* Dedicated safe top header bar so Close (X) NEVER collides with title or status bar */}
+      <View style={[styles.topBar, { paddingTop: Math.max(insets.top, 16) + 6 }]}>
+        <TouchableOpacity
+          onPress={() => router.back()}
+          style={styles.closeButton}
+          activeOpacity={0.75}
+          hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+        >
+          <Ionicons name="close" size={20} color="#FFFFFF" />
+        </TouchableOpacity>
+      </View>
 
       <ScrollView
         style={{ width: '100%' }}
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={[
+          styles.scrollContent,
+          { paddingBottom: Math.max(insets.bottom, 20) + 24 },
+        ]}
         showsVerticalScrollIndicator={false}
       >
-        <View style={{ alignItems: 'center', marginBottom: 24, position: 'relative', width: '100%' }}>
-          <Text style={styles.title}>UPGRADE PARA O PRO</Text>
-          <Animated.Text style={[styles.titleGlow, pulseStyle]}>UPGRADE PARA O PRO</Animated.Text>
+        {/* Title */}
+        <View style={styles.titleWrapper}>
+          <Text style={[styles.title, { color: accentColor }]}>
+            {isUltra ? 'UPGRADE PARA O ULTRA' : 'UPGRADE PARA O PRO'}
+          </Text>
+          <Animated.Text
+            style={[
+              styles.titleGlow,
+              pulseStyle,
+              {
+                color: accentColor,
+                textShadowColor: isUltra ? 'rgba(0, 245, 160, 0.9)' : 'rgba(255, 215, 0, 0.9)',
+              },
+            ]}
+          >
+            {isUltra ? 'UPGRADE PARA O ULTRA' : 'UPGRADE PARA O PRO'}
+          </Animated.Text>
         </View>
 
-        <View style={styles.cardContainer}>
-          <View style={styles.cardGlow} />
-          <View style={styles.card}>
-            <Text style={styles.cardTitle}>NÍVEL DE ACESSO: MÁXIMO</Text>
+        {/* Tier Segmented Toggle (PRO / ULTRA) */}
+        <View style={styles.tierToggleWrap}>
+          <TouchableOpacity
+            style={[
+              styles.tierPill,
+              !isUltra && { backgroundColor: '#FFD700' },
+            ]}
+            onPress={() => setSelectedTier('pro')}
+            activeOpacity={0.85}
+          >
+            <Text style={[styles.tierPillText, { color: !isUltra ? '#000000' : '#FFFFFF' }]}>
+              PRO
+            </Text>
+          </TouchableOpacity>
 
-            <View style={styles.featureList}>
-              {[
-                'Criptografia Militar AES-256-CBC',
-                'Backup Cloud Multi-Dispositivo + Download .ZIP no PC',
-                'Alerta de Invasão Silencioso',
-                'Camuflagem (Calculadora, Erro e Navegador)',
-                'Modo Fantasma (App Oculto)',
-                'Cofre Falso (Isca) & Protocolo Kamikaze',
-                'Gravação de Vídeo do Intruso (até 30s)',
-                'Alarme de Pânico & Microfone Espião',
-                'Proteção Anti-Print e Gravação de Tela',
-                'Fundos de Bloqueio Personalizados',
-              ].map((feat, i) => (
-                <View key={i} style={styles.featureRow}>
-                  <Text style={styles.check}>✓</Text>
-                  <Text style={styles.featureText}>{feat}</Text>
-                </View>
-              ))}
-            </View>
+          <TouchableOpacity
+            style={[
+              styles.tierPill,
+              isUltra && { backgroundColor: '#00F5A0' },
+            ]}
+            onPress={() => setSelectedTier('ultra')}
+            activeOpacity={0.85}
+          >
+            <Text style={[styles.tierPillText, { color: isUltra ? '#000000' : '#FFFFFF' }]}>
+              ULTRA
+            </Text>
+          </TouchableOpacity>
+        </View>
+
+        {/* Features Card */}
+        <View
+          style={[
+            styles.card,
+            {
+              backgroundColor: cardBgColor,
+              borderColor: cardBorderColor,
+            },
+          ]}
+        >
+          <Text style={styles.cardTitle}>
+            {isUltra ? 'NÍVEL DE ACESSO: EXTREMO' : 'NÍVEL DE ACESSO: AVANÇADO'}
+          </Text>
+          <View style={styles.cardDivider} />
+
+          <View style={styles.featureList}>
+            {features.map((feat, i) => (
+              <View key={i} style={styles.featureRow}>
+                <Ionicons name="checkmark-sharp" size={16} color={accentColor} style={{ marginTop: 2 }} />
+                <Text style={styles.featureText}>{feat}</Text>
+              </View>
+            ))}
           </View>
         </View>
 
-        {/* Seletor Real de Planos da Google Play / RevenueCat */}
-        <View style={styles.plansSection}>
-          {fetchingPackages ? (
-            <View style={styles.loadingPlansBox}>
-              <ActivityIndicator color="#FFD700" />
-              <Text style={styles.loadingPlansText}>Carregando planos da Google Play...</Text>
-            </View>
-          ) : packages.length > 0 ? (
-            packages.map((pkg) => {
-              const isSelected = selectedPackage?.identifier === pkg.identifier;
-              return (
-                <TouchableOpacity
-                  key={pkg.identifier}
-                  style={[
-                    styles.planCard,
-                    isSelected && { borderColor: '#FFD700', backgroundColor: 'rgba(255, 215, 0, 0.12)' },
-                  ]}
-                  onPress={() => setSelectedPkgId(pkg.identifier)}
-                  activeOpacity={0.8}
-                >
-                  <View style={{ flex: 1 }}>
-                    <Text style={styles.planName}>{getPackagePeriodLabel(pkg)}</Text>
-                    {!!pkg.product.description && (
-                      <Text style={styles.planDesc} numberOfLines={1}>
-                        {pkg.product.description}
-                      </Text>
-                    )}
-                  </View>
-                  <Text style={[styles.planPrice, isSelected && { color: '#FFD700' }]}>
-                    {pkg.product.priceString}
-                  </Text>
-                </TouchableOpacity>
-              );
-            })
-          ) : (
-            <TouchableOpacity style={styles.retryPlansBox} onPress={loadOfferings}>
-              <Text style={styles.retryPlansText}>
-                Planos da loja não carregaram. Toque para tentar novamente.
-              </Text>
-            </TouchableOpacity>
-          )}
+        {/* Billing Period Toggle (MENSAL / ANUAL) */}
+        <View style={styles.periodRow}>
+          <TouchableOpacity
+            style={[
+              styles.periodButton,
+              selectedPeriod === 'monthly' && styles.periodButtonActive,
+            ]}
+            onPress={() => setSelectedPeriod('monthly')}
+            activeOpacity={0.8}
+          >
+            <Text
+              style={[
+                styles.periodText,
+                { color: selectedPeriod === 'monthly' ? '#FFFFFF' : '#9CA3AF' },
+              ]}
+            >
+              MENSAL
+            </Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={[
+              styles.periodButton,
+              selectedPeriod === 'annual' && styles.periodButtonActive,
+            ]}
+            onPress={() => setSelectedPeriod('annual')}
+            activeOpacity={0.8}
+          >
+            <Text
+              style={[
+                styles.periodText,
+                { color: selectedPeriod === 'annual' ? '#FFFFFF' : '#9CA3AF' },
+              ]}
+            >
+              ANUAL
+            </Text>
+          </TouchableOpacity>
         </View>
 
+        {/* Main CTA Button */}
         <TouchableOpacity
           style={[
             styles.subscribeButton,
-            { backgroundColor: theme.tint, shadowColor: theme.tint, opacity: loading ? 0.65 : 1 },
+            {
+              backgroundColor: ctaBgColor,
+              shadowColor: ctaBgColor,
+              opacity: loading ? 0.7 : 1,
+            },
           ]}
-          activeOpacity={0.8}
-          onPress={handleUpgrade}
+          activeOpacity={0.85}
+          onPress={handleSubscribe}
           disabled={loading}
         >
           <Animated.View style={[styles.shimmer, shimmerStyle]} />
           {loading ? (
-            <ActivityIndicator color="#000" />
+            <ActivityIndicator color="#000000" />
           ) : (
             <Text style={styles.buttonText}>
-              {selectedPackage
-                ? `ASSINAR PRO (${selectedPackage.product.priceString})`
-                : 'ATIVAR PROTOCOLO PRO'}
+              {`ASSINAR ${isUltra ? 'ULTRA' : 'PRO'} - ${priceDisplay}`}
             </Text>
           )}
         </TouchableOpacity>
 
-        <TouchableOpacity onPress={handleRestorePurchases} disabled={loading} style={{ marginTop: 14 }}>
-          <Text style={styles.restoreText}>Já é assinante? Restaurar Compras</Text>
+        {/* Restore Purchases */}
+        <TouchableOpacity
+          onPress={handleRestorePurchases}
+          disabled={loading}
+          style={{ marginTop: 22 }}
+        >
+          <Text style={styles.restoreText}>Restaurar Compras</Text>
         </TouchableOpacity>
 
-        <TouchableOpacity onPress={handleStartTrial} disabled={loading} style={{ marginTop: 10 }}>
-          <Text style={styles.footerText}>Iniciar Teste Gratuito de 7 Dias</Text>
-        </TouchableOpacity>
+        {/* Legal Links */}
+        <View style={styles.legalRow}>
+          <TouchableOpacity onPress={() => openLegalUrl('https://stashflixapp.web.app/terms.html')}>
+            <Text style={styles.legalText}>Termos de Uso</Text>
+          </TouchableOpacity>
+          <TouchableOpacity onPress={() => openLegalUrl('https://stashflixapp.web.app/privacy.html')}>
+            <Text style={styles.legalText}>Política de Privacidade</Text>
+          </TouchableOpacity>
+        </View>
       </ScrollView>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#000', alignItems: 'center', justifyContent: 'center' },
-  scrollContent: {
-    flexGrow: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 20,
-    paddingTop: 84,
-    paddingBottom: 40,
+  container: {
+    flex: 1,
   },
   glowBackground: {
     position: 'absolute',
-    top: -200,
-    width: 600,
-    height: 600,
-    borderRadius: 300,
-    backgroundColor: 'rgba(255, 215, 0, 0.1)',
-    opacity: 0.5,
+    top: -180,
+    alignSelf: 'center',
+    width: 520,
+    height: 520,
+    borderRadius: 260,
   },
-  closeButton: { position: 'absolute', top: 44, right: 20, padding: 12, zIndex: 20 },
-  closeText: { color: '#888', fontSize: 22, fontFamily: 'SpaceGrotesk_700Bold' },
-  title: { color: '#FFD700', fontSize: 24, fontFamily: 'SpaceGrotesk_700Bold', letterSpacing: 2.5, textAlign: 'center' },
+  topBar: {
+    width: '100%',
+    paddingHorizontal: 18,
+    paddingBottom: 6,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'flex-start',
+    zIndex: 20,
+  },
+  closeButton: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: 'rgba(255, 255, 255, 0.14)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  scrollContent: {
+    flexGrow: 1,
+    alignItems: 'center',
+    paddingHorizontal: 20,
+    paddingTop: 10,
+  },
+  titleWrapper: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 20,
+    width: '100%',
+  },
+  title: {
+    fontSize: 25,
+    fontFamily: 'SpaceGrotesk_700Bold',
+    letterSpacing: 2,
+    textAlign: 'center',
+  },
   titleGlow: {
     position: 'absolute',
-    color: '#FFD700',
-    fontSize: 24,
+    fontSize: 25,
     fontFamily: 'SpaceGrotesk_700Bold',
-    letterSpacing: 2.5,
+    letterSpacing: 2,
     textAlign: 'center',
-    textShadowColor: 'rgba(255, 215, 0, 0.95)',
-    textShadowRadius: 20,
+    textShadowRadius: 18,
     textShadowOffset: { width: 0, height: 0 },
   },
-  cardContainer: { width: '100%', alignItems: 'center', marginBottom: 20 },
-  cardGlow: {
-    position: 'absolute',
-    top: -2,
-    left: -2,
-    right: -2,
-    bottom: -2,
-    borderRadius: 18,
-    backgroundColor: 'rgba(255, 215, 0, 0.25)',
+  tierToggleWrap: {
+    flexDirection: 'row',
+    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+    borderRadius: 28,
+    padding: 4,
+    width: '74%',
+    marginBottom: 22,
+  },
+  tierPill: {
+    flex: 1,
+    paddingVertical: 11,
+    borderRadius: 24,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  tierPillText: {
+    fontSize: 13,
+    fontFamily: 'SpaceGrotesk_700Bold',
+    letterSpacing: 1.5,
   },
   card: {
     width: '100%',
-    backgroundColor: '#0A0505',
-    borderRadius: 16,
-    padding: 20,
-    borderWidth: 1,
-    borderColor: 'rgba(255, 215, 0, 0.35)',
+    borderRadius: 22,
+    padding: 22,
+    borderWidth: 1.5,
+    marginBottom: 22,
   },
   cardTitle: {
-    color: '#FFD700',
-    fontSize: 12,
+    color: '#FFFFFF',
+    fontSize: 13,
     fontFamily: 'SpaceGrotesk_700Bold',
     letterSpacing: 2,
-    marginBottom: 14,
   },
-  featureList: { gap: 9 },
-  featureRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  check: { color: '#00FF66', fontSize: 14, fontWeight: 'bold' },
-  featureText: { color: '#E5E7EB', fontSize: 13, fontFamily: 'Inter_400Regular', flex: 1 },
-  plansSection: { width: '100%', gap: 10, marginBottom: 20 },
-  planCard: {
+  cardDivider: {
+    height: 1,
+    backgroundColor: 'rgba(255, 255, 255, 0.12)',
+    marginVertical: 14,
+  },
+  featureList: {
+    gap: 13,
+  },
+  featureRow: {
     flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    padding: 16,
+    alignItems: 'flex-start',
+    gap: 12,
+  },
+  featureText: {
+    color: '#E5E7EB',
+    fontSize: 14,
+    fontFamily: 'Inter_400Regular',
+    flex: 1,
+    lineHeight: 20,
+  },
+  periodRow: {
+    flexDirection: 'row',
+    width: '100%',
+    gap: 12,
+    marginBottom: 16,
+  },
+  periodButton: {
+    flex: 1,
+    height: 52,
     borderRadius: 12,
-    backgroundColor: '#111',
+    backgroundColor: 'rgba(255, 255, 255, 0.05)',
     borderWidth: 1.5,
-    borderColor: '#2A2A2A',
-  },
-  planName: { color: '#FFF', fontSize: 14, fontFamily: 'SpaceGrotesk_700Bold', letterSpacing: 1 },
-  planDesc: { color: '#9CA3AF', fontSize: 11, fontFamily: 'Inter_400Regular', marginTop: 2 },
-  planPrice: { color: '#FFF', fontSize: 16, fontFamily: 'SpaceGrotesk_700Bold', marginLeft: 12 },
-  loadingPlansBox: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, padding: 14 },
-  loadingPlansText: { color: '#9CA3AF', fontSize: 12, fontFamily: 'Inter_400Regular' },
-  retryPlansBox: {
-    padding: 14,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: '#333',
-    backgroundColor: '#111',
+    borderColor: 'rgba(255, 255, 255, 0.14)',
     alignItems: 'center',
+    justifyContent: 'center',
   },
-  retryPlansText: { color: '#9CA3AF', fontSize: 12, fontFamily: 'Inter_400Regular', textAlign: 'center' },
+  periodButtonActive: {
+    borderColor: '#FF0033',
+    backgroundColor: 'rgba(255, 0, 51, 0.08)',
+  },
+  periodText: {
+    fontSize: 13,
+    fontFamily: 'SpaceGrotesk_700Bold',
+    letterSpacing: 1.2,
+  },
   subscribeButton: {
     width: '100%',
     height: 58,
-    borderRadius: 12,
+    borderRadius: 14,
     justifyContent: 'center',
     alignItems: 'center',
     overflow: 'hidden',
-    shadowOpacity: 0.6,
+    shadowOpacity: 0.45,
     shadowRadius: 14,
     elevation: 6,
   },
   shimmer: {
     position: 'absolute',
-    width: 120,
+    width: 90,
     height: '100%',
-    backgroundColor: 'rgba(255,255,255,0.28)',
-    transform: [{ skewX: '-25deg' }],
+    backgroundColor: 'rgba(255, 255, 255, 0.28)',
+    transform: [{ skewX: '-18deg' }],
   },
-  buttonText: { color: '#000', fontSize: 15, fontFamily: 'SpaceGrotesk_700Bold', letterSpacing: 1.2 },
-  restoreText: { color: '#FFD700', fontSize: 13, fontFamily: 'Inter_600SemiBold', textDecorationLine: 'underline' },
-  footerText: { color: '#888', fontSize: 12, fontFamily: 'Inter_400Regular', marginTop: 4 },
+  buttonText: {
+    color: '#000000',
+    fontSize: 14,
+    fontFamily: 'SpaceGrotesk_700Bold',
+    letterSpacing: 0.8,
+  },
+  restoreText: {
+    color: '#A1A1AA',
+    fontSize: 13,
+    fontFamily: 'Inter_400Regular',
+    textDecorationLine: 'underline',
+  },
+  legalRow: {
+    flexDirection: 'row',
+    gap: 24,
+    marginTop: 18,
+  },
+  legalText: {
+    color: '#71717A',
+    fontSize: 12,
+    fontFamily: 'Inter_400Regular',
+  },
 });

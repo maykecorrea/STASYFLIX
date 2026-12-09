@@ -77,6 +77,20 @@ export default function DrawerLayout() {
           drawerLabel: 'Ajuda',
         }}
       />
+      <Drawer.Screen
+        name="icon-camouflage"
+        options={{
+          title: 'CAMUFLAGEM ÍCONE',
+          drawerLabel: 'Camuflagem Ícone',
+        }}
+      />
+      <Drawer.Screen
+        name="decoy"
+        options={{
+          title: 'COFRE FALSO',
+          drawerLabel: 'Cofre Falso',
+        }}
+      />
     </Drawer>
   );
 }

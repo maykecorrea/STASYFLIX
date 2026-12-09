@@ -16,7 +16,7 @@ import {
 } from '@/src/services/VaultService';
 import * as Sharing from 'expo-sharing';
 import { useAppContext } from '@/src/contexts/AppContext';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as SecureStore from 'expo-secure-store';
 import * as FileSystem from 'expo-file-system/legacy';
 import { Ionicons } from '@expo/vector-icons';
@@ -99,6 +99,7 @@ export default function AlbumScreen() {
   const albumName = id as string;
   const isDecoy = decoy === 'true';
   const router = useRouter();
+  const insets = useSafeAreaInsets();
 
   const { activePalette: theme } = useAppContext();
   
@@ -463,7 +464,9 @@ export default function AlbumScreen() {
         <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
           <Text style={{ fontSize: 24, color: theme.tint, fontFamily: 'SpaceGrotesk_700Bold' }}>{'<'}</Text>
         </TouchableOpacity>
-        <Text style={[styles.title, { color: theme.text }]}>{albumName.toUpperCase()}</Text>
+        <Text style={[styles.title, { color: theme.text }]}>
+          {(albumName === 'Main' ? 'Principal' : albumName).toUpperCase()}
+        </Text>
         <View style={{ width: 40 }} />
       </View>
 
@@ -472,7 +475,7 @@ export default function AlbumScreen() {
         keyExtractor={(item) => item.id}
         renderItem={renderItem}
         numColumns={3}
-        contentContainerStyle={styles.list}
+        contentContainerStyle={[styles.list, { paddingBottom: Math.max(insets.bottom, 24) + 100 }]}
         removeClippedSubviews={true}
         initialNumToRender={12}
         maxToRenderPerBatch={10}
@@ -484,13 +487,13 @@ export default function AlbumScreen() {
         }
       />
 
-      <Animated.View style={[styles.fabContainer, pulseStyle]}>
+      <Animated.View style={[styles.fabContainer, { bottom: Math.max(insets.bottom, 20) + 26 }, pulseStyle]}>
         <TouchableOpacity 
           style={[styles.fab, { backgroundColor: theme.tint, shadowColor: theme.tint }]} 
           onPress={handleAddMedia}
           activeOpacity={0.8}
         >
-          <Text style={styles.fabText}>+</Text>
+          <Ionicons name="add" size={30} color="#FFFFFF" />
         </TouchableOpacity>
       </Animated.View>
 
@@ -608,7 +611,7 @@ export default function AlbumScreen() {
       <Modal visible={zoomModalVisible} transparent={false} animationType="slide">
         <View style={styles.zoomModalContainer}>
           <TouchableOpacity 
-            style={styles.zoomCloseButton} 
+            style={[styles.zoomCloseButton, { top: Math.max(insets.top, 20) + 12 }]} 
             onPress={handleCloseZoom}
           >
             <Ionicons name="close" size={28} color="#FFF" />
@@ -667,7 +670,7 @@ export default function AlbumScreen() {
           )}
 
           {!zoomLoading && zoomFile && (
-            <View style={styles.zoomOptionsContainer}>
+            <View style={[styles.zoomOptionsContainer, { bottom: Math.max(insets.bottom, 20) + 18 }]}>
               <TouchableOpacity 
                 style={styles.zoomOptionButton} 
                 onPress={handleShareFile}

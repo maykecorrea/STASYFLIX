@@ -150,13 +150,19 @@ const features: FeatureInfo[] = [
   }
 ];
 
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
 export default function HelpScreen() {
   const { activePalette: theme } = useAppContext();
+  const insets = useSafeAreaInsets();
   const [selectedFeature, setSelectedFeature] = useState<FeatureInfo | null>(null);
 
   return (
-    <ScrollView style={[styles.container, { backgroundColor: theme.background }]}>
-      <StatusBar style="light" />
+    <ScrollView
+      style={[styles.container, { backgroundColor: theme.background }]}
+      contentContainerStyle={{ paddingBottom: Math.max(insets.bottom, 24) + 34 }}
+    >
+      <StatusBar style="auto" />
       <View style={styles.header}>
         <Text style={[styles.subtitle, { color: theme.textSecondary }]}>
           GUIA COMPLETO DE FUNCIONALIDADES DO STASHFLIX

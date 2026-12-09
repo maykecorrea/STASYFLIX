@@ -206,8 +206,11 @@ export default function RootLayout() {
           <Stack.Screen name="confirm-pin" />
           <Stack.Screen name="recovery-email" />
           <Stack.Screen name="paywall" options={{ presentation: 'modal' }} />
-          <Stack.Screen name="disguise" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="disguise" options={{ presentation: 'card' }} />
           <Stack.Screen name="decoy" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="backup-cloud" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="emergency" options={{ presentation: 'card' }} />
+          <Stack.Screen name="subscription" options={{ presentation: 'card' }} />
         </Stack>
         <StatusBar style="auto" />
         <LockScreen visible={showLockScreen} onUnlocked={() => setIsLocked(false)} />
