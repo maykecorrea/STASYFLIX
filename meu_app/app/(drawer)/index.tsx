@@ -270,7 +270,7 @@ export default function VaultScreen() {
     setUploading(true);
     try {
       const assets = await MediaLibrary.getAssetsAsync({
-        albumId: album.id,
+        album: album.id,
         first: 300,
         mediaType: ['photo', 'video', 'audio']
       });
@@ -293,7 +293,7 @@ export default function VaultScreen() {
     setUploading(true);
     try {
       const assets = await MediaLibrary.getAssetsAsync({
-        albumId: selectedLocalAlbum.id,
+        album: selectedLocalAlbum.id,
         first: 300,
         mediaType: ['photo', 'video', 'audio']
       });
@@ -563,7 +563,7 @@ export default function VaultScreen() {
                       pressed && { backgroundColor: theme.surfaceHighlight + '40', transform: [{ scale: 0.98 }] }
                     ]} 
                     onPress={() => handleOpenAlbum(item.name)}
-                    onLongPress={() => handleAlbumLongPress(item.name, item.isLocked)}
+                    onLongPress={() => handleAlbumLongPress(item.name, Boolean(item.isLocked))}
                   >
                     <View style={styles.previewContainer}>
                       {item.isLocked ? (

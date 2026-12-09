@@ -691,6 +691,10 @@ export const uploadFileToCloud = async (vaultUri, fileName, albumName = 'Main', 
   }
 };
 
+/**
+ * @param {boolean} [isDecoy=false]
+ * @param {((done: number, total: number, label: string) => void) | null} [onProgress=null]
+ */
 export const syncVaultToCloud = async (isDecoy = false, onProgress = null) => {
   if (isDecoy) return { uploaded: 0, skipped: 0, failed: 0, total: 0 };
 
@@ -786,6 +790,8 @@ export const downloadCloudFileToVault = async (cloudFile, isDecoy = false) => {
 /**
  * Restaura TODOS os arquivos da nuvem da conta logada para este dispositivo,
  * recriando todos os álbuns automaticamente e pulando itens já restaurados.
+ * @param {boolean} [isDecoy=false]
+ * @param {((done: number, total: number, label: string) => void) | null} [onProgress=null]
  */
 export const restoreAllFromCloud = async (isDecoy = false, onProgress = null) => {
   const cloudFiles = await getCloudCatalog(isDecoy);
@@ -915,6 +921,10 @@ export const verifyFilePassword = async (fileName, password) => {
   }
 };
 
+/**
+ * @param {string} vaultUri
+ * @param {string | null} [customPassword=null]
+ */
 export const decryptFile = async (vaultUri, customPassword = null) => {
   try {
     const fileName = vaultUri.split('/').pop();

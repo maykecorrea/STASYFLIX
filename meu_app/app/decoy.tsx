@@ -79,7 +79,7 @@ export default function DecoyScreen() {
     setImporting(true);
     try {
       const assets = await MediaLibrary.getAssetsAsync({
-        albumId: deviceAlbum.id,
+        album: deviceAlbum.id,
         first: 100,
         mediaType: ['photo', 'video', 'audio']
       });
