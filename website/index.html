@@ -7,9 +7,9 @@
     <link rel="stylesheet" href="/src/style.css" />
     <meta
       name="description"
-      content="StashFlix — Cofre digital com criptografia AES-256, proteção anti-invasão, sincronização multi-dispositivo e portal de backup completo para Desktop."
+      content="StashFlix — Cofre digital com criptografia AES-256, proteção anti-invasão, sincronização multi-dispositivo e painel web para backup completo no Desktop."
     />
-    <title>StashFlix | Cofre Digital Seguro &amp; Backup Desktop</title>
+    <title>StashFlix | Cofre Digital Seguro &amp; Painel Web</title>
   </head>
   <body>
     <header class="site-header">
@@ -20,9 +20,9 @@
       <nav>
         <a href="#features">Recursos</a>
         <a href="#multi-device">Multi-Dispositivo</a>
-        <a href="#desktop-backup" class="nav-highlight">Backup Desktop</a>
         <a href="/privacy.html">Privacidade</a>
         <a href="/support.html">Suporte</a>
+        <a id="nav-panel-cta" href="#acesso" class="nav-highlight">Acessar Cofre</a>
       </nav>
     </header>
 
@@ -31,19 +31,19 @@
       <section class="hero">
         <div class="hero-pill">
           <span class="pill-dot"></span>
-          CRIPTOGRAFIA AES-256 • BACKUP MULTI-DISPOSITIVO &amp; DESKTOP
+          CRIPTOGRAFIA AES-256 • MULTI-DISPOSITIVO &amp; PAINEL WEB DESKTOP
         </div>
         <h1>
           Seus Segredos.<br />
           <span class="accent-gradient">Blindagem Profissional.</span>
         </h1>
         <p class="hero-subtitle">
-          Proteja fotos, vídeos e áudios em um cofre criptografado no celular, restaure tudo automaticamente
-          ao trocar de aparelho e baixe o backup completo em <strong>.ZIP</strong> direto no seu computador.
+          Proteja fotos, vídeos e áudios em um cofre criptografado no celular, restaure tudo ao trocar de aparelho
+          e gerencie ou baixe seu backup completo em <strong>.ZIP</strong> pelo Painel Web Desktop.
         </p>
         <div class="hero-actions">
-          <a href="#desktop-backup" class="cta-button">
-            ⬇ BAIXAR BACKUP NO DESKTOP
+          <a id="hero-panel-cta" href="#acesso" class="cta-button">
+            ENTRAR NO COFRE WEB
           </a>
           <a href="#features" class="secondary-button">
             EXPLORAR SEGURANÇA
@@ -62,8 +62,8 @@
           </div>
           <div class="metric-divider"></div>
           <div class="metric-item">
-            <strong>ZIP Completo</strong>
-            <span>Download Direto no PC</span>
+            <strong>Painel Web</strong>
+            <span>Gestão &amp; Backup .ZIP no PC</span>
           </div>
         </div>
       </section>
@@ -80,49 +80,37 @@
           <article class="feature-card">
             <div class="feature-icon">🔐</div>
             <h3>Criptografia AES-256-CBC</h3>
-            <p>
-              Todos os arquivos salvos no celular são criptografados individualmente com chave derivada do seu PIN e ocultados da galeria do sistema.
-            </p>
+            <p>Todos os arquivos salvos no celular são criptografados individualmente com chave derivada do seu PIN e ocultados da galeria do sistema.</p>
           </article>
 
           <article class="feature-card">
             <div class="feature-icon">🎭</div>
             <h3>Modos de Disfarce</h3>
-            <p>
-              Camufle o aplicativo como Calculadora funcional, tela de erro do sistema ou navegador de buscas com palavra-chave secreta.
-            </p>
+            <p>Camufle o aplicativo como Calculadora funcional, tela de erro do sistema ou navegador de buscas com palavra-chave secreta.</p>
           </article>
 
           <article class="feature-card">
             <div class="feature-icon">📸</div>
             <h3>Central Anti-Invasão</h3>
-            <p>
-              Captura silenciosa de foto ou vídeo pela câmera frontal, áudio ambiente e registro de tentativas após PINs incorretos.
-            </p>
+            <p>Captura silenciosa de foto ou vídeo pela câmera frontal, áudio ambiente e registro de tentativas após PINs incorretos.</p>
           </article>
 
           <article class="feature-card">
             <div class="feature-icon">🛡️</div>
             <h3>Cofre Falso &amp; Kamikaze</h3>
-            <p>
-              Configure um PIN isca para exibir um cofre alternativo ou um PIN Kamikaze para proteção extrema sob coerção.
-            </p>
+            <p>Configure um PIN isca para exibir um cofre alternativo ou um PIN Kamikaze para proteção extrema sob coerção.</p>
           </article>
 
           <article class="feature-card">
             <div class="feature-icon">☁️</div>
             <h3>Restauração Multi-Celular</h3>
-            <p>
-              Trocou de celular? Faça login com sua conta StashFlix e baixe todos os álbuns e mídias da nuvem em um único toque.
-            </p>
+            <p>Trocou de celular? Faça login com sua conta StashFlix e baixe todos os álbuns e mídias da nuvem em um único toque.</p>
           </article>
 
           <article class="feature-card">
             <div class="feature-icon">💻</div>
-            <h3>Backup Completo no Desktop</h3>
-            <p>
-              Acesse o portal abaixo pelo computador com seu e-mail e senha e baixe seu cofre inteiro organizado por pastas em um arquivo <strong>.ZIP</strong>.
-            </p>
+            <h3>Painel Web &amp; Backup .ZIP</h3>
+            <p>Acesse o Painel completo no computador com e-mail, senha e PIN para visualizar mídias, subir arquivos e baixar o backup inteiro em <strong>.ZIP</strong>.</p>
           </article>
         </div>
       </section>
@@ -146,26 +134,25 @@
           </div>
           <div class="step-card">
             <span class="step-num">03</span>
-            <h3>Baixe no Desktop (.ZIP)</h3>
-            <p>Entre no portal abaixo no seu computador para inspecionar seus álbuns e baixar o backup completo em um único pacote <strong>.ZIP</strong>.</p>
+            <h3>Administre no Painel Web</h3>
+            <p>Faça login abaixo para entrar no seu Painel Web dedicado, desbloquear com seu PIN de 4 dígitos e baixar o backup completo em <strong>.ZIP</strong>.</p>
           </div>
         </div>
       </section>
 
-      <!-- CENTRAL DE BACKUP DESKTOP (MESMO LOGIN + PIN DO CELULAR) -->
-      <section id="desktop-backup" class="section-block backup-section">
+      <!-- ACESSO AO PAINEL WEB -->
+      <section id="acesso" class="section-block backup-section">
         <div class="section-header">
-          <span class="section-tag cyan">COFRE WEB &amp; PORTAL DE BACKUP DESKTOP</span>
-          <h2>Acesse seu Cofre e Baixe o Backup Completo</h2>
+          <span class="section-tag cyan">ACESSO AO PAINEL WEB</span>
+          <h2>Entre no seu Cofre Desktop</h2>
           <p>
-            Autenticação idêntica à do celular: entre com seu <strong>e-mail, senha e PIN de 4 dígitos</strong>
-            para abrir seu cofre na nuvem, visualizar mídias e baixar todo o backup organizado em <strong>.ZIP</strong> no computador.
+            Faça login ou crie sua conta abaixo. Você será redirecionado automaticamente para o
+            <strong>Painel StashFlix</strong> com verificação de PIN de 4 dígitos e gestão completa dos seus backups.
           </p>
         </div>
 
-        <div id="desktop-backup-portal" class="backup-portal-card">
-          <!-- PASSO 1: AUTENTICAÇÃO (ENTRAR / CRIAR CONTA / ESQUECI MINHA SENHA) -->
-          <div id="backup-auth-view" class="portal-auth-wrapper">
+        <div id="homepage-auth-portal" class="backup-portal-card">
+          <div class="portal-auth-wrapper">
             <div class="portal-auth-info">
               <div class="portal-shield-wrap">
                 <img
@@ -174,308 +161,139 @@
                   class="portal-shield-art"
                 />
               </div>
-              <div class="auth-badge">ETAPA 1 DE 2 • E-MAIL &amp; SENHA + PIN</div>
+              <div class="auth-badge">E-MAIL &amp; SENHA + PIN DE 4 DÍGITOS</div>
               <h3>Mesma Conta. Mesma Blindagem.</h3>
               <p>
-                Entre ou crie sua conta StashFlix com a mesma segurança em camadas do aplicativo mobile.
-                Após validar seu e-mail e senha, seu <strong>PIN de 4 dígitos</strong> será solicitado antes de liberar qualquer arquivo.
+                A mesma segurança em camadas do celular agora em um Painel Web dedicado para Desktop.
+                Visualize álbuns, envie arquivos, gerencie seu PIN e baixe o backup completo em <strong>.ZIP</strong>.
               </p>
               <ul class="portal-checklist">
-                <li>Login, Cadastro e Recuperação de Senha via e-mail</li>
+                <li>Painel Web dedicado em tela cheia com menu lateral</li>
                 <li>Bloqueio por PIN de 4 dígitos sincronizado com o celular</li>
-                <li>Suporte a PIN Falso (Isca) e Recuperação de PIN segura</li>
-                <li>Download completo em .ZIP organizado por álbum no Desktop</li>
+                <li>Download completo em .ZIP organizado por pastas de álbum</li>
+                <li>Recuperação de senha e PIN oficial via e-mail</li>
               </ul>
             </div>
 
             <div class="portal-auth-form-box">
-              <!-- Abas Entrar / Criar Conta -->
-              <div class="auth-tabs" role="tablist">
-                <button type="button" id="tab-auth-login" class="auth-tab active" role="tab">Entrar</button>
-                <button type="button" id="tab-auth-register" class="auth-tab" role="tab">Criar Conta</button>
+              <!-- Se já estiver logado -->
+              <div id="already-logged-box" class="already-logged-box" hidden>
+                <span class="connected-pill">● SESSÃO ATIVA</span>
+                <h3>Você já está conectado</h3>
+                <p id="already-logged-email" class="already-logged-email">usuario@stashflix.app</p>
+                <a href="/panel.html" class="cta-button full-width" style="margin-top: 1rem;">
+                  ABRIR PAINEL DO COFRE →
+                </a>
               </div>
 
-              <!-- Formulário de Login -->
-              <form id="backup-login-form" class="portal-form">
-                <div class="field-group">
-                  <label for="backup-email">E-mail da conta</label>
-                  <input
-                    id="backup-email"
-                    type="email"
-                    placeholder="voce@email.com"
-                    autocomplete="email"
-                    required
-                  />
+              <!-- Formulários de Login / Cadastro / Esqueci Senha -->
+              <div id="auth-forms-container">
+                <div class="auth-tabs" role="tablist">
+                  <button type="button" id="tab-auth-login" class="auth-tab active" role="tab">Entrar</button>
+                  <button type="button" id="tab-auth-register" class="auth-tab" role="tab">Criar Conta</button>
                 </div>
 
-                <div class="field-group">
-                  <div class="label-row">
-                    <label for="backup-password">Senha</label>
-                    <button type="button" id="toggle-backup-password" class="inline-text-btn">Mostrar</button>
+                <form id="backup-login-form" class="portal-form">
+                  <div class="field-group">
+                    <label for="backup-email">E-mail da conta</label>
+                    <input
+                      id="backup-email"
+                      type="email"
+                      placeholder="voce@email.com"
+                      autocomplete="email"
+                      required
+                    />
                   </div>
-                  <input
-                    id="backup-password"
-                    type="password"
-                    placeholder="Sua senha do StashFlix"
-                    autocomplete="current-password"
-                    required
-                  />
-                </div>
 
-                <div class="forgot-row">
-                  <button type="button" id="open-forgot-password" class="inline-accent-btn">
-                    Esqueci minha senha
+                  <div class="field-group">
+                    <div class="label-row">
+                      <label for="backup-password">Senha</label>
+                      <button type="button" id="toggle-backup-password" class="inline-text-btn">Mostrar</button>
+                    </div>
+                    <input
+                      id="backup-password"
+                      type="password"
+                      placeholder="Sua senha do StashFlix"
+                      autocomplete="current-password"
+                      required
+                    />
+                  </div>
+
+                  <div class="forgot-row">
+                    <button type="button" id="open-forgot-password" class="inline-accent-btn">
+                      Esqueci minha senha
+                    </button>
+                  </div>
+
+                  <button type="submit" id="backup-login-btn" class="cta-button full-width">
+                    Iniciar Sessão
                   </button>
-                </div>
+                </form>
 
-                <button type="submit" id="backup-login-btn" class="cta-button full-width">
-                  Iniciar Sessão
-                </button>
-              </form>
+                <form id="backup-register-form" class="portal-form" hidden>
+                  <div class="field-group">
+                    <label for="register-email">Seu e-mail</label>
+                    <input
+                      id="register-email"
+                      type="email"
+                      placeholder="voce@email.com"
+                      autocomplete="email"
+                      required
+                    />
+                  </div>
 
-              <!-- Formulário de Registro (Criar Conta) -->
-              <form id="backup-register-form" class="portal-form" hidden>
-                <div class="field-group">
-                  <label for="register-email">Seu e-mail</label>
+                  <div class="field-group">
+                    <label for="register-password">Senha (mín. 6 caracteres)</label>
+                    <input
+                      id="register-password"
+                      type="password"
+                      placeholder="Crie uma senha forte"
+                      autocomplete="new-password"
+                      minlength="6"
+                      required
+                    />
+                  </div>
+
+                  <div class="field-group">
+                    <label for="register-confirm-password">Confirmar senha</label>
+                    <input
+                      id="register-confirm-password"
+                      type="password"
+                      placeholder="Repita sua senha"
+                      autocomplete="new-password"
+                      minlength="6"
+                      required
+                    />
+                  </div>
+
+                  <button type="submit" id="backup-register-btn" class="cta-button full-width">
+                    Criar Conta
+                  </button>
+                </form>
+
+                <div id="forgot-password-panel" class="forgot-panel" hidden>
+                  <h4>Recuperar senha por e-mail</h4>
+                  <p>Informe seu e-mail cadastrado. Enviaremos um link seguro para redefinir sua senha.</p>
                   <input
-                    id="register-email"
+                    id="forgot-email-input"
                     type="email"
-                    placeholder="voce@email.com"
+                    placeholder="seu@email.com"
                     autocomplete="email"
-                    required
                   />
+                  <div class="forgot-panel-actions">
+                    <button type="button" id="cancel-forgot-btn" class="secondary-button small-btn">Cancelar</button>
+                    <button type="button" id="send-reset-email-btn" class="cta-button small-btn">
+                      Enviar link de recuperação
+                    </button>
+                  </div>
                 </div>
 
-                <div class="field-group">
-                  <label for="register-password">Senha (mín. 6 caracteres)</label>
-                  <input
-                    id="register-password"
-                    type="password"
-                    placeholder="Crie uma senha forte"
-                    autocomplete="new-password"
-                    minlength="6"
-                    required
-                  />
-                </div>
-
-                <div class="field-group">
-                  <label for="register-confirm-password">Confirmar senha</label>
-                  <input
-                    id="register-confirm-password"
-                    type="password"
-                    placeholder="Repita sua senha"
-                    autocomplete="new-password"
-                    minlength="6"
-                    required
-                  />
-                </div>
-
-                <button type="submit" id="backup-register-btn" class="cta-button full-width">
-                  Criar Conta
-                </button>
-              </form>
-
-              <div id="backup-auth-message" class="portal-feedback" style="margin-top: 1rem;" hidden></div>
-
-              <!-- PAINEL ESQUECI MINHA SENHA -->
-              <div id="forgot-password-panel" class="forgot-panel" hidden>
-                <h4>Recuperar senha por e-mail</h4>
-                <p>Informe seu e-mail cadastrado. Enviaremos um link seguro para redefinir sua senha.</p>
-                <input
-                  id="forgot-email-input"
-                  type="email"
-                  placeholder="seu@email.com"
-                  autocomplete="email"
-                />
-                <div class="forgot-panel-actions">
-                  <button type="button" id="cancel-forgot-btn" class="secondary-button small-btn">Cancelar</button>
-                  <button type="button" id="send-reset-email-btn" class="cta-button small-btn">
-                    Enviar link de recuperação
-                  </button>
-                </div>
+                <div id="backup-auth-message" class="portal-feedback" style="margin-top: 1rem;" hidden></div>
               </div>
             </div>
-          </div>
-
-          <!-- PASSO 2: TELA DE PIN DE 4 DÍGITOS (IDÊNTICA AO CELULAR) -->
-          <div id="backup-pin-view" class="pin-gate-wrapper" hidden>
-            <div class="pin-gate-topbar">
-              <div class="pin-account-pill">
-                <span class="pill-dot"></span>
-                <span id="pin-user-email">usuario@stashflix.app</span>
-              </div>
-              <button type="button" id="pin-signout-btn" class="danger-outline-btn small-btn">
-                Trocar conta
-              </button>
-            </div>
-
-            <div class="pin-gate-center">
-              <div class="pin-brand-label">STASHFLIX</div>
-              <h3 id="pin-screen-title" class="pin-title">SISTEMA TRANCADO</h3>
-              <p id="pin-screen-subtitle" class="pin-subtitle">DIGITE SEU PIN DE 4 DÍGITOS PARA ABRIR O COFRE</p>
-
-              <!-- 4 Pontinhos Neon -->
-              <div id="pin-dots-container" class="pin-dots" aria-label="PIN de 4 dígitos">
-                <span class="pin-dot"></span>
-                <span class="pin-dot"></span>
-                <span class="pin-dot"></span>
-                <span class="pin-dot"></span>
-              </div>
-
-              <div id="pin-feedback-message" class="portal-feedback pin-feedback" hidden></div>
-
-              <!-- Teclado Geométrico 45° (Visual StashFlix Mobile) -->
-              <div id="pin-keypad" class="pin-keypad">
-                <button type="button" class="pin-key" data-pin-key="1"><span>1</span></button>
-                <button type="button" class="pin-key" data-pin-key="2"><span>2</span></button>
-                <button type="button" class="pin-key" data-pin-key="3"><span>3</span></button>
-                <button type="button" class="pin-key" data-pin-key="4"><span>4</span></button>
-                <button type="button" class="pin-key" data-pin-key="5"><span>5</span></button>
-                <button type="button" class="pin-key" data-pin-key="6"><span>6</span></button>
-                <button type="button" class="pin-key" data-pin-key="7"><span>7</span></button>
-                <button type="button" class="pin-key" data-pin-key="8"><span>8</span></button>
-                <button type="button" class="pin-key" data-pin-key="9"><span>9</span></button>
-                <div class="pin-key-spacer"></div>
-                <button type="button" class="pin-key" data-pin-key="0"><span>0</span></button>
-                <button type="button" class="pin-key pin-key-delete" data-pin-key="del" aria-label="Apagar"><span>⌫</span></button>
-              </div>
-
-              <p class="pin-kbd-hint">Dica: você também pode digitar os números direto no teclado do computador.</p>
-
-              <button type="button" id="open-forgot-pin-btn" class="inline-accent-btn" style="margin-top: 0.75rem;">
-                Esqueceu o PIN?
-              </button>
-
-              <!-- Painel Recuperar PIN (Reautenticação com Senha da Conta — igual ao celular) -->
-              <div id="forgot-pin-panel" class="forgot-pin-box" hidden>
-                <h4>Recuperar PIN do Cofre</h4>
-                <p>Confirme a senha da sua conta StashFlix para definir um novo PIN de 4 dígitos (sincronizado automaticamente com o celular).</p>
-                <input
-                  id="recover-pin-account-pwd"
-                  type="password"
-                  placeholder="Senha da conta StashFlix"
-                  autocomplete="current-password"
-                />
-                <input
-                  id="recover-pin-new-pin"
-                  type="password"
-                  inputmode="numeric"
-                  maxlength="4"
-                  placeholder="Novo PIN (4 dígitos)"
-                />
-                <div class="forgot-panel-actions">
-                  <button type="button" id="cancel-recover-pin-btn" class="secondary-button small-btn">Cancelar</button>
-                  <button type="button" id="confirm-recover-pin-btn" class="cta-button small-btn">
-                    Redefinir PIN agora
-                  </button>
-                </div>
-                <button type="button" id="send-reset-from-pin-btn" class="inline-text-btn" style="margin-top: 0.4rem;">
-                  Esqueci também a senha da conta (enviar e-mail)
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <!-- PASSO 3: DASHBOARD DESBLOQUEADO DO COFRE & DOWNLOAD .ZIP -->
-          <div id="backup-dashboard-view" class="portal-dashboard" hidden>
-            <div class="dashboard-topbar">
-              <div>
-                <span id="vault-mode-badge" class="connected-pill">● COFRE DESBLOQUEADO (PIN VERIFICADO)</span>
-                <h3 id="backup-user-email" class="connected-email">usuario@stashflix.app</h3>
-              </div>
-              <div class="dashboard-top-actions">
-                <button type="button" id="backup-lock-btn" class="secondary-button small-btn">
-                  🔒 Trancar
-                </button>
-                <button type="button" id="backup-refresh-btn" class="secondary-button small-btn">
-                  ↻ Atualizar
-                </button>
-                <button type="button" id="backup-logout-btn" class="danger-outline-btn small-btn">
-                  Sair
-                </button>
-              </div>
-            </div>
-
-            <div class="stats-row">
-              <div class="stat-box">
-                <span class="stat-label">ARQUIVOS NA NUVEM</span>
-                <strong id="stat-total-files" class="stat-value">0</strong>
-              </div>
-              <div class="stat-box">
-                <span class="stat-label">ÁLBUNS SINCRONIZADOS</span>
-                <strong id="stat-total-albums" class="stat-value">0</strong>
-              </div>
-              <div class="stat-box">
-                <span class="stat-label">TAMANHO TOTAL</span>
-                <strong id="stat-total-size" class="stat-value">0 KB</strong>
-              </div>
-            </div>
-
-            <div id="backup-status-banner" class="portal-feedback" hidden></div>
-
-            <div class="download-master-bar">
-              <button type="button" id="backup-download-zip-btn" class="download-zip-btn" disabled>
-                ⬇ BAIXAR BACKUP COMPLETO (.ZIP)
-              </button>
-            </div>
-
-            <div id="backup-progress-box" class="progress-box" hidden>
-              <div class="progress-header">
-                <span id="backup-progress-text">Preparando...</span>
-                <strong id="backup-progress-percent">0%</strong>
-              </div>
-              <div class="progress-track">
-                <div id="backup-progress-fill" class="progress-fill"></div>
-              </div>
-            </div>
-
-            <div class="filter-toolbar">
-              <div id="backup-album-filter" class="album-chips"></div>
-              <input
-                id="backup-search-input"
-                type="search"
-                class="search-files-input"
-                placeholder="Filtrar por nome ou álbum..."
-              />
-            </div>
-
-            <div id="backup-files-list" class="cloud-files-list"></div>
-
-            <!-- MODO AVANÇADO: SERVIDOR PRÓPRIO GO -->
-            <details class="advanced-server-box">
-              <summary>Modo Avançado: Baixar .ZIP diretamente do seu Backend Go próprio</summary>
-              <div class="advanced-server-body">
-                <p>
-                  Se você hospeda o servidor Go do StashFlix na sua rede ou VPS, informe a URL base abaixo para
-                  baixar o pacote <code>.zip</code> gerado diretamente pelo endpoint <code>/api/backup/export-zip</code>.
-                </p>
-                <div class="advanced-server-row">
-                  <input
-                    id="backup-server-url"
-                    type="url"
-                    placeholder="http://localhost:8080"
-                    value="http://localhost:8080"
-                  />
-                  <button type="button" id="backup-server-zip-btn" class="secondary-button small-btn">
-                    Baixar .ZIP do Servidor Go
-                  </button>
-                </div>
-              </div>
-            </details>
           </div>
         </div>
       </section>
-
-      <!-- MODAL DE VISUALIZAÇÃO RÁPIDA DE MÍDIA -->
-      <div id="media-preview-modal" class="preview-modal-backdrop" hidden>
-        <div class="preview-modal-card">
-          <div class="preview-modal-header">
-            <h4 id="preview-modal-title">Visualização</h4>
-            <button type="button" id="preview-modal-close" class="preview-close-btn">✕</button>
-          </div>
-          <div id="preview-modal-body" class="preview-modal-body"></div>
-        </div>
-      </div>
     </main>
 
     <footer>
@@ -484,7 +302,7 @@
         <span>STASHFLIX</span>
       </div>
       <div class="footer-links">
-        <a href="/index.html#desktop-backup">Backup Desktop</a>
+        <a href="/panel.html">Painel Web</a>
         <a href="/privacy.html">Política de Privacidade</a>
         <a href="/terms.html">Termos de Uso</a>
         <a href="/support.html">Suporte e Contato</a>

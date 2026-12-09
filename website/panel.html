@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/png" href="/logo.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="/src/panel.css" />
+    <title>Painel do Cofre | StashFlix</title>
+  </head>
+  <body>
+    <!-- LOADER INICIAL DE SESSÃO -->
+    <div id="boot-screen" class="boot-screen">
+      <img src="/logo.png" alt="StashFlix" class="boot-logo" />
+      <div class="boot-spinner"></div>
+      <p>Verificando sessão criptografada...</p>
+    </div>
+
+    <!-- OVERLAY FULL-SCREEN DE PIN (SOME COMPLETAMENTE AO DESBLOQUEAR) -->
+    <div id="pin-overlay" class="pin-overlay" hidden>
+      <div class="pin-topbar">
+        <div class="pin-brand-row">
+          <img src="/logo.png" alt="StashFlix" class="pin-mini-logo" />
+          <span class="pin-brand-text">STASH<span>FLIX</span></span>
+        </div>
+        <div class="pin-topbar-right">
+          <span id="pin-user-email" class="pin-email-pill">usuario@stashflix.app</span>
+          <button type="button" id="pin-signout-btn" class="btn-ghost-danger">Sair</button>
+        </div>
+      </div>
+
+      <div class="pin-center-stage">
+        <div class="pin-card">
+          <div id="pin-status-icon" class="pin-lock-icon">🔒</div>
+          <h1 id="pin-screen-title" class="pin-title">SISTEMA TRANCADO</h1>
+          <p id="pin-screen-subtitle" class="pin-subtitle">Digite seu PIN de 4 dígitos para abrir o painel</p>
+
+          <!-- 4 Pontinhos Neon -->
+          <div id="pin-dots-container" class="pin-dots" aria-label="PIN de 4 dígitos">
+            <span class="pin-dot"></span>
+            <span class="pin-dot"></span>
+            <span class="pin-dot"></span>
+            <span class="pin-dot"></span>
+          </div>
+
+          <div id="pin-feedback" class="alert-box" hidden></div>
+
+          <!-- Teclado Geométrico 45° (Idêntico ao celular) -->
+          <div id="pin-keypad" class="pin-keypad">
+            <button type="button" class="pin-key" data-pin-key="1"><span>1</span></button>
+            <button type="button" class="pin-key" data-pin-key="2"><span>2</span></button>
+            <button type="button" class="pin-key" data-pin-key="3"><span>3</span></button>
+            <button type="button" class="pin-key" data-pin-key="4"><span>4</span></button>
+            <button type="button" class="pin-key" data-pin-key="5"><span>5</span></button>
+            <button type="button" class="pin-key" data-pin-key="6"><span>6</span></button>
+            <button type="button" class="pin-key" data-pin-key="7"><span>7</span></button>
+            <button type="button" class="pin-key" data-pin-key="8"><span>8</span></button>
+            <button type="button" class="pin-key" data-pin-key="9"><span>9</span></button>
+            <div class="pin-key-spacer"></div>
+            <button type="button" class="pin-key" data-pin-key="0"><span>0</span></button>
+            <button type="button" class="pin-key pin-key-delete" data-pin-key="del" aria-label="Apagar"><span>⌫</span></button>
+          </div>
+
+          <p id="pin-kbd-hint" class="pin-hint">Você também pode digitar os 4 números direto no teclado do PC.</p>
+
+          <button type="button" id="open-forgot-pin-btn" class="link-btn">Esqueceu o PIN?</button>
+
+          <!-- View Exclusiva: Recuperar PIN via Senha da Conta -->
+          <div id="forgot-pin-panel" class="pin-recover-box" hidden>
+            <h3>Recuperar PIN do Cofre</h3>
+            <p>Confirme a senha da sua conta para definir um novo PIN de 4 dígitos (sincronizado com o celular).</p>
+            <input id="recover-pin-pwd" type="password" placeholder="Senha da conta StashFlix" autocomplete="current-password" />
+            <input id="recover-pin-new" type="password" inputmode="numeric" maxlength="4" placeholder="Novo PIN (4 dígitos)" />
+            <div class="pin-recover-actions">
+              <button type="button" id="cancel-recover-pin-btn" class="btn-secondary">Voltar</button>
+              <button type="button" id="confirm-recover-pin-btn" class="btn-primary">Redefinir PIN</button>
+            </div>
+            <button type="button" id="send-reset-from-pin-btn" class="link-muted-btn">
+              Esqueci também a senha da conta (enviar e-mail)
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAINEL COMPLETO FULL-SCREEN COM SIDEBAR -->
+    <div id="app-shell" class="app-shell" hidden>
+      <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+
+      <!-- SIDEBAR LATERAL -->
+      <aside id="app-sidebar" class="sidebar">
+        <div class="sidebar-header">
+          <a href="/index.html" class="sidebar-brand">
+            <img src="/logo.png" alt="StashFlix" class="sidebar-logo" />
+            <span>STASH<em>FLIX</em></span>
+          </a>
+          <button type="button" id="close-sidebar-btn" class="icon-btn mobile-only" aria-label="Fechar menu">✕</button>
+        </div>
+
+        <div class="sidebar-user-card">
+          <div class="user-avatar" id="sidebar-avatar">SF</div>
+          <div class="user-info">
+            <div id="sidebar-email" class="user-email">usuario@stashflix.app</div>
+            <span id="sidebar-plan-badge" class="plan-pill">FREE</span>
+          </div>
+        </div>
+
+        <nav class="sidebar-nav" aria-label="Navegação do Painel">
+          <button type="button" class="nav-item active" data-section="overview">
+            <span class="nav-icon">📊</span>
+            <span>Visão Geral</span>
+          </button>
+          <button type="button" class="nav-item" data-section="vault">
+            <span class="nav-icon">🗂️</span>
+            <span>Meu Cofre</span>
+            <span id="nav-vault-count" class="nav-badge">0</span>
+          </button>
+          <button type="button" class="nav-item" data-section="backup">
+            <span class="nav-icon">📦</span>
+            <span>Backup .ZIP</span>
+          </button>
+          <button type="button" class="nav-item" data-section="security">
+            <span class="nav-icon">🛡️</span>
+            <span>Segurança &amp; PIN</span>
+          </button>
+          <button type="button" class="nav-item" data-section="account">
+            <span class="nav-icon">👤</span>
+            <span>Minha Conta</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-footer">
+          <button type="button" id="sidebar-lock-btn" class="sidebar-action-btn">
+            🔒 Trancar Cofre
+          </button>
+          <button type="button" id="sidebar-logout-btn" class="sidebar-action-btn danger">
+            🚪 Sair da Conta
+          </button>
+        </div>
+      </aside>
+
+      <!-- CONTEÚDO PRINCIPAL -->
+      <div class="main-area">
+        <header class="topbar">
+          <div class="topbar-left">
+            <button type="button" id="open-sidebar-btn" class="icon-btn mobile-only" aria-label="Abrir menu">☰</button>
+            <div>
+              <h2 id="topbar-title" class="topbar-title">Visão Geral</h2>
+              <p id="topbar-subtitle" class="topbar-subtitle">Painel administrativo do seu cofre em nuvem</p>
+            </div>
+          </div>
+
+          <div class="topbar-actions">
+            <span id="vault-status-chip" class="status-chip">● DESBLOQUEADO</span>
+            <button type="button" id="topbar-refresh-btn" class="btn-secondary small">↻ Sincronizar</button>
+            <button type="button" id="topbar-zip-btn" class="btn-cyan small">⬇ Baixar .ZIP</button>
+          </div>
+        </header>
+
+        <div id="global-toast" class="global-toast" hidden></div>
+
+        <main class="content-scroll">
+          <!-- BARRA DE PROGRESSO GLOBAL (.ZIP / UPLOAD) -->
+          <div id="panel-progress-box" class="progress-card" hidden>
+            <div class="progress-row">
+              <span id="panel-progress-text">Processando...</span>
+              <strong id="panel-progress-pct">0%</strong>
+            </div>
+            <div class="progress-track">
+              <div id="panel-progress-fill" class="progress-fill"></div>
+            </div>
+          </div>
+
+          <!-- SEÇÃO 1: VISÃO GERAL -->
+          <section id="section-overview" class="panel-section">
+            <div class="kpi-grid">
+              <div class="kpi-card">
+                <span class="kpi-label">ARQUIVOS NA NUVEM</span>
+                <strong id="kpi-files" class="kpi-value">0</strong>
+                <span class="kpi-sub">Sincronizados na sua conta</span>
+              </div>
+              <div class="kpi-card">
+                <span class="kpi-label">ÁLBUNS</span>
+                <strong id="kpi-albums" class="kpi-value">0</strong>
+                <span class="kpi-sub">Pastas organizadas</span>
+              </div>
+              <div class="kpi-card">
+                <span class="kpi-label">ESPAÇO EM NUVEM</span>
+                <strong id="kpi-size" class="kpi-value">0 KB</strong>
+                <span class="kpi-sub">Firebase Storage Privado</span>
+              </div>
+              <div class="kpi-card highlight">
+                <span class="kpi-label">PROTEÇÃO ATIVA</span>
+                <strong class="kpi-value green">AES-256</strong>
+                <span class="kpi-sub">E-mail + PIN Verificado</span>
+              </div>
+            </div>
+
+            <div class="quick-actions-grid">
+              <div class="action-banner cyan-border">
+                <div>
+                  <h3>Baixar Backup Completo no Desktop</h3>
+                  <p>Empacote todas as suas fotos, vídeos e áudios organizados por álbum em um único arquivo <strong>.ZIP</strong>.</p>
+                </div>
+                <button type="button" id="overview-download-zip-btn" class="btn-cyan">
+                  ⬇ Baixar Tudo (.ZIP)
+                </button>
+              </div>
+
+              <div class="action-banner red-border">
+                <div>
+                  <h3>Enviar Arquivos do PC para o Cofre</h3>
+                  <p>Suba arquivos direto do computador — eles ficam disponíveis imediatamente no aplicativo do celular.</p>
+                </div>
+                <button type="button" id="overview-goto-vault-btn" class="btn-primary">
+                  🗂️ Abrir Meu Cofre
+                </button>
+              </div>
+            </div>
+
+            <div class="panel-card">
+              <div class="card-head">
+                <h3>Arquivos Recentes na Nuvem</h3>
+                <button type="button" class="link-btn" id="overview-see-all-btn">Ver todos →</button>
+              </div>
+              <div id="overview-recent-list" class="file-list"></div>
+            </div>
+          </section>
+
+          <!-- SEÇÃO 2: MEU COFRE (EXPLORADOR + UPLOAD + PREVIEW) -->
+          <section id="section-vault" class="panel-section" hidden>
+            <div class="panel-card upload-bar-card">
+              <div class="upload-bar-left">
+                <h3>Enviar Mídias do Computador para a Nuvem</h3>
+                <p>Selecione fotos, vídeos ou áudios do seu PC para salvar no cofre em nuvem da sua conta.</p>
+              </div>
+              <div class="upload-bar-controls">
+                <input id="upload-album-name" type="text" class="input-dark" value="Main" placeholder="Nome do álbum (ex: Main)" />
+                <label class="btn-primary file-picker-btn">
+                  ⬆ Selecionar Arquivos
+                  <input id="web-upload-input" type="file" multiple hidden />
+                </label>
+              </div>
+            </div>
+
+            <div class="panel-card">
+              <div class="vault-toolbar">
+                <div id="vault-album-chips" class="album-chips"></div>
+                <input id="vault-search-input" type="search" class="input-dark search-input" placeholder="Buscar por nome ou álbum..." />
+              </div>
+              <div id="vault-files-list" class="file-list"></div>
+            </div>
+          </section>
+
+          <!-- SEÇÃO 3: CENTRAL DE BACKUP .ZIP -->
+          <section id="section-backup" class="panel-section" hidden>
+            <div class="panel-card">
+              <div class="card-head">
+                <div>
+                  <h3>Exportação Completa de Backup (.ZIP)</h3>
+                  <p class="muted-text">Escolha baixar o cofre inteiro ou um álbum específico. As pastas originais são preservadas dentro do .ZIP.</p>
+                </div>
+              </div>
+
+              <div class="backup-controls-row">
+                <div class="field-inline">
+                  <label for="backup-album-select">Álbum para exportar</label>
+                  <select id="backup-album-select" class="input-dark">
+                    <option value="ALL">Todos os álbuns (Backup Completo)</option>
+                  </select>
+                </div>
+                <button type="button" id="backup-export-zip-btn" class="btn-cyan large-btn">
+                  ⬇ BAIXAR BACKUP COMPLETO (.ZIP)
+                </button>
+              </div>
+            </div>
+
+            <div class="panel-card">
+              <h3>Restaurar em Outro Celular</h3>
+              <p class="muted-text" style="margin-top: 6px;">
+                Sempre que trocar de aparelho, instale o app <strong>StashFlix</strong>, faça login com <strong><span id="backup-guide-email">sua conta</span></strong>, abra <strong>Cofre → Na Nuvem</strong> e toque em <strong>BAIXAR TUDO</strong> para restaurar todos os álbuns automaticamente.
+              </p>
+            </div>
+
+            <div class="panel-card">
+              <h3>Servidor Próprio (Go Backend — Opcional)</h3>
+              <p class="muted-text" style="margin: 6px 0 14px;">
+                Caso esteja rodando o servidor Go self-hosted, baixe o pacote <code>.zip</code> direto do endpoint <code>/api/backup/export-zip</code>.
+              </p>
+              <div class="server-row">
+                <input id="go-server-url" type="url" class="input-dark" value="http://localhost:8080" placeholder="http://localhost:8080" />
+                <button type="button" id="go-server-zip-btn" class="btn-secondary">Baixar .ZIP do Go Backend</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- SEÇÃO 4: SEGURANÇA & PIN -->
+          <section id="section-security" class="panel-section" hidden>
+            <div class="two-col-grid">
+              <div class="panel-card">
+                <h3>Alterar PIN Principal (4 dígitos)</h3>
+                <p class="muted-text" style="margin: 6px 0 16px;">
+                  Sincronizado via hash SHA-256 com o aplicativo do celular. Confirme a senha da sua conta para atualizar.
+                </p>
+                <form id="change-pin-form" class="stack-form">
+                  <input id="sec-account-pwd" type="password" class="input-dark" placeholder="Senha da conta StashFlix" required />
+                  <input id="sec-new-pin" type="password" inputmode="numeric" maxlength="4" class="input-dark" placeholder="Novo PIN (4 dígitos)" required />
+                  <input id="sec-confirm-pin" type="password" inputmode="numeric" maxlength="4" class="input-dark" placeholder="Confirmar novo PIN" required />
+                  <button type="submit" class="btn-primary">Salvar Novo PIN</button>
+                </form>
+              </div>
+
+              <div class="panel-card">
+                <h3>PIN Falso (Cofre Isca)</h3>
+                <p class="muted-text" style="margin: 6px 0 16px;">
+                  Quando digitado na tela de bloqueio, abre um cofre alternativo vazio sem revelar seus arquivos reais.
+                </p>
+                <form id="fake-pin-form" class="stack-form">
+                  <input id="sec-fake-pin" type="password" inputmode="numeric" maxlength="4" class="input-dark" placeholder="PIN Falso (4 dígitos diferente do principal)" required />
+                  <div class="inline-btn-row">
+                    <button type="submit" class="btn-secondary">Salvar PIN Falso</button>
+                    <button type="button" id="remove-fake-pin-btn" class="btn-ghost-danger">Remover</button>
+                  </div>
+                </form>
+
+                <hr class="card-divider" />
+
+                <h3>Redefinir Senha por E-mail</h3>
+                <p class="muted-text" style="margin: 6px 0 12px;">
+                  Envia um link oficial de redefinição de senha para o seu e-mail cadastrado.
+                </p>
+                <button type="button" id="sec-send-reset-btn" class="btn-secondary">
+                  ✉️ Enviar E-mail de Redefinição
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- SEÇÃO 5: MINHA CONTA -->
+          <section id="section-account" class="panel-section" hidden>
+            <div class="panel-card">
+              <h3>Detalhes da Conta StashFlix</h3>
+              <div class="account-meta-list">
+                <div class="meta-row">
+                  <span>E-mail</span>
+                  <strong id="acc-email">-</strong>
+                </div>
+                <div class="meta-row">
+                  <span>UID da Conta</span>
+                  <strong id="acc-uid" class="mono">-</strong>
+                </div>
+                <div class="meta-row">
+                  <span>Plano Atual</span>
+                  <strong id="acc-plan">FREE</strong>
+                </div>
+                <div class="meta-row">
+                  <span>Último Dispositivo Sincronizado</span>
+                  <strong id="acc-device" class="mono">-</strong>
+                </div>
+                <div class="meta-row">
+                  <span>Banco de Dados</span>
+                  <strong>Firebase Realtime Database + Storage Privado</strong>
+                </div>
+              </div>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <!-- MODAL DE PREVIEW DE MÍDIA -->
+    <div id="media-preview-modal" class="preview-backdrop" hidden>
+      <div class="preview-card">
+        <div class="preview-head">
+          <h4 id="preview-title">Visualização</h4>
+          <button type="button" id="preview-close-btn" class="icon-btn">✕</button>
+        </div>
+        <div id="preview-body" class="preview-body"></div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/panel.js"></script>
+  </body>
+</html>
