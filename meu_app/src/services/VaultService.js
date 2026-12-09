@@ -4,6 +4,7 @@ import * as SecureStore from 'expo-secure-store';
 import * as Crypto from 'expo-crypto';
 import * as MediaLibrary from 'expo-media-library';
 import * as ImageManipulator from 'expo-image-manipulator';
+import CryptoJS from 'crypto-js';
 import { ref, uploadBytes, getDownloadURL, deleteObject, listAll, getMetadata } from 'firebase/storage';
 import { auth, storage } from './FirebaseConfig';
 import {
@@ -12,6 +13,38 @@ import {
   deleteCloudFileRecord,
 } from './FirebaseDB';
 import { getOrCreateDeviceID, getPresignedUrl, uploadDirectToCloud } from './ApiService';
+
+const bytesToHex = (bytes) =>
+  Array.from(bytes)
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+
+const aes256Encrypt = async (plainUtf8, secret) => {
+  const key = CryptoJS.SHA256(String(secret));
+  const ivBytes = await Crypto.getRandomBytesAsync(16);
+  const ivHex = bytesToHex(ivBytes);
+  const iv = CryptoJS.enc.Hex.parse(ivHex);
+  const encrypted = CryptoJS.AES.encrypt(plainUtf8, key, {
+    iv,
+    mode: CryptoJS.mode.CBC,
+    padding: CryptoJS.pad.Pkcs7,
+  });
+  return `${ivHex}:${encrypted.ciphertext.toString(CryptoJS.enc.Base64)}`;
+};
+
+const aes256Decrypt = (ivHex, cipherBase64, secret) => {
+  const key = CryptoJS.SHA256(String(secret));
+  const iv = CryptoJS.enc.Hex.parse(ivHex);
+  const cipherParams = CryptoJS.lib.CipherParams.create({
+    ciphertext: CryptoJS.enc.Base64.parse(cipherBase64),
+  });
+  const decrypted = CryptoJS.AES.decrypt(cipherParams, key, {
+    iv,
+    mode: CryptoJS.mode.CBC,
+    padding: CryptoJS.pad.Pkcs7,
+  });
+  return decrypted.toString(CryptoJS.enc.Utf8);
+};
 
 const VAULT_DIR = FileSystem.documentDirectory + 'SecureVault/';
 const DECOY_DIR = FileSystem.documentDirectory + 'DecoyVault/';
@@ -238,26 +271,17 @@ export const importToAlbum = async (sourceUri, albumName = 'Main', isDecoy = fal
     );
   } else {
     try {
-      const QuickCrypto = await import('react-native-quick-crypto');
       const userPin = (await SecureStore.getItemAsync('user_pin')) || 'default';
-
       const fileBase64 = await FileSystem.readAsStringAsync(sourceUri, {
         encoding: FileSystem.EncodingType.Base64,
       });
-      const key = QuickCrypto.createHash('sha256').update(String(userPin)).digest();
-      const iv = QuickCrypto.randomBytes(16);
-
-      const cipher = QuickCrypto.createCipheriv('aes-256-cbc', key, iv);
-      let encrypted = cipher.update(fileBase64, 'utf8', 'base64');
-      encrypted += cipher.final('base64');
-
-      const finalPayload = iv.toString('hex') + ':' + encrypted;
+      const finalPayload = await aes256Encrypt(fileBase64, userPin);
       await FileSystem.writeAsStringAsync(destUri, finalPayload, {
         encoding: FileSystem.EncodingType.UTF8,
       });
     } catch {
       await FileSystem.deleteAsync(destUri + '_thumb', { idempotent: true });
-      throw new Error('Módulo de criptografia indisponível. Salvamento abortado por segurança.');
+      throw new Error('Falha ao criptografar o arquivo. Salvamento abortado por segurança.');
     }
   }
 
@@ -903,16 +927,10 @@ export const verifyFilePassword = async (fileName, password) => {
     const isProtected = await SecureStore.getItemAsync(safeSecureKey('file_pwd_enabled_', fileName));
     if (isProtected !== 'true') return true;
 
-    let passwordHash;
-    try {
-      const QuickCrypto = await import('react-native-quick-crypto');
-      passwordHash = QuickCrypto.createHash('sha256').update(String(password)).digest('hex');
-    } catch {
-      passwordHash = await Crypto.digestStringAsync(
-        Crypto.CryptoDigestAlgorithm.SHA256,
-        String(password)
-      );
-    }
+    const passwordHash = await Crypto.digestStringAsync(
+      Crypto.CryptoDigestAlgorithm.SHA256,
+      String(password)
+    );
 
     const savedHash = await SecureStore.getItemAsync(safeSecureKey('file_pwd_hash_', fileName));
     return passwordHash === savedHash;
@@ -950,17 +968,13 @@ export const decryptFile = async (vaultUri, customPassword = null) => {
       const ivHex = parts[0];
       const encrypted = parts[1];
 
-      const QuickCrypto = await import('react-native-quick-crypto');
       let decryptionKey = customPassword;
       if (!decryptionKey) {
         decryptionKey = (await SecureStore.getItemAsync('user_pin')) || 'default';
       }
 
-      const key = QuickCrypto.createHash('sha256').update(String(decryptionKey)).digest();
-      const iv = QuickCrypto.Buffer.from(ivHex, 'hex');
-      const decipher = QuickCrypto.createDecipheriv('aes-256-cbc', key, iv);
-      decryptedBase64 = decipher.update(encrypted, 'base64', 'utf8');
-      decryptedBase64 += decipher.final('utf8');
+      decryptedBase64 = aes256Decrypt(ivHex, encrypted, decryptionKey);
+      if (!decryptedBase64) return null;
     } else {
       decryptedBase64 = fileContent.split('').reverse().join('');
     }
@@ -990,33 +1004,18 @@ export const encryptFileWithPassword = async (vaultUri, newPassword) => {
       const ivHex = parts[0];
       const encrypted = parts[1];
 
-      const QuickCrypto = await import('react-native-quick-crypto');
       const userPin = (await SecureStore.getItemAsync('user_pin')) || 'default';
-      const key = QuickCrypto.createHash('sha256').update(String(userPin)).digest();
-      const iv = QuickCrypto.Buffer.from(ivHex, 'hex');
-      const decipher = QuickCrypto.createDecipheriv('aes-256-cbc', key, iv);
-      rawBase64 = decipher.update(encrypted, 'base64', 'utf8');
-      rawBase64 += decipher.final('utf8');
+      rawBase64 = aes256Decrypt(ivHex, encrypted, userPin);
+      if (!rawBase64) return false;
     } else {
       rawBase64 = fileContent.split('').reverse().join('');
     }
 
-    let finalPayload = '';
-    let passwordHash = '';
-
-    try {
-      const QuickCrypto = await import('react-native-quick-crypto');
-      const key = QuickCrypto.createHash('sha256').update(String(newPassword)).digest();
-      const iv = QuickCrypto.randomBytes(16);
-      const cipher = QuickCrypto.createCipheriv('aes-256-cbc', key, iv);
-      let encrypted = cipher.update(rawBase64, 'utf8', 'base64');
-      encrypted += cipher.final('base64');
-
-      finalPayload = iv.toString('hex') + ':' + encrypted;
-      passwordHash = QuickCrypto.createHash('sha256').update(String(newPassword)).digest('hex');
-    } catch {
-      throw new Error('Módulo nativo indisponível para alterar senha. Ação abortada.');
-    }
+    const finalPayload = await aes256Encrypt(rawBase64, newPassword);
+    const passwordHash = await Crypto.digestStringAsync(
+      Crypto.CryptoDigestAlgorithm.SHA256,
+      String(newPassword)
+    );
 
     await FileSystem.writeAsStringAsync(vaultUri, finalPayload, {
       encoding: FileSystem.EncodingType.UTF8,
