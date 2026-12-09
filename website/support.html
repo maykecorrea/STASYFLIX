@@ -8,12 +8,14 @@
     <title>Suporte e Contato | StashFlix</title>
   </head>
   <body>
-    <header>
-      <div class="logo-container">
-        <h1 class="logo-text">STASHFLIX</h1>
-      </div>
+    <header class="site-header">
+      <a href="/index.html" class="logo-container">
+        <img src="/logo.png" alt="Logo StashFlix" class="logo-img" />
+        <span class="logo-text">STASH<span>FLIX</span></span>
+      </a>
       <nav>
         <a href="/index.html">Início</a>
+        <a href="/index.html#desktop-backup" class="nav-highlight">Backup Desktop</a>
         <a href="/privacy.html">Privacidade</a>
         <a href="/terms.html">Termos</a>
         <a href="/support.html">Suporte</a>
@@ -21,36 +23,45 @@
     </header>
 
     <main class="legal-container">
-      <h1>Suporte e Contato</h1>
-      <p>Nossa equipe está pronta para ajudar você a proteger o que importa.</p>
+      <h1>Suporte e Central de Ajuda</h1>
+      <p>Precisa de suporte técnico, ajuda com recuperação de acesso ou backup? Confira as respostas abaixo ou fale conosco.</p>
 
-      <h2>Precisa de ajuda?</h2>
-      <p>Se você encontrou algum problema no aplicativo, tem dúvidas sobre faturamento de assinaturas, ou precisa reportar uma vulnerabilidade, entre em contato conosco através do e-mail abaixo:</p>
-      
-      <p style="margin-top: 2rem; font-size: 1.2rem; font-weight: 600;">
-        Email de Suporte:<br>
-        <a href="mailto:suporte@stashflix.app">suporte@stashflix.app</a>
+      <h2>Contato Direto</h2>
+      <p style="font-size: 1.15rem; font-weight: 600;">
+        E-mail oficial: <a href="mailto:suporte@stashflix.app">suporte@stashflix.app</a>
       </p>
 
       <h2>Perguntas Frequentes (FAQ)</h2>
       <ul>
-        <li><strong>Esqueci meu PIN, como recupero?</strong><br>O StashFlix usa criptografia local baseada no seu PIN. Se você não vinculou um e-mail de recuperação durante o cadastro nas configurações, infelizmente os dados estão criptografados de forma irreversível.</li>
-        <li><strong>Meus arquivos estão salvos na nuvem?</strong><br>Não. Por motivos de segurança e privacidade, os dados nunca saem do seu celular. Todo o processamento é On-Device.</li>
+        <li>
+          <strong>Esqueci minha senha de login. Como recupero?</strong><br />
+          Na tela de login do aplicativo ou no Portal de Backup da Homepage, clique em <em>Esqueci minha senha</em> e informe seu e-mail para receber o link oficial de redefinição.
+        </li>
+        <li>
+          <strong>Esqueci o PIN do cofre. Perdi meus arquivos?</strong><br />
+          Na tela de bloqueio padrão, toque em <em>Esqueceu o PIN?</em> e confirme a senha da sua conta StashFlix para definir um novo PIN de 4 dígitos.
+        </li>
+        <li>
+          <strong>Como baixo todo o meu backup no computador (Desktop)?</strong><br />
+          Sincronize seus arquivos na aba <em>Cofre &rarr; Na Nuvem</em> no celular e faça login com a mesma conta na seção <a href="/index.html#desktop-backup">Backup Desktop</a> da Homepage para baixar o pacote completo em <code>.zip</code>.
+        </li>
+        <li>
+          <strong>Troquei de celular. Como baixo tudo que está na nuvem?</strong><br />
+          Instale o StashFlix no novo aparelho, entre com o mesmo e-mail e senha, acesse <em>Cofre &rarr; Na Nuvem</em> e toque em <strong>Baixar Tudo</strong> para restaurar todos os álbuns automaticamente.
+        </li>
       </ul>
     </main>
 
     <footer>
       <div class="footer-links">
+        <a href="/index.html#desktop-backup">Backup Desktop</a>
         <a href="/privacy.html">Política de Privacidade</a>
         <a href="/terms.html">Termos de Uso</a>
         <a href="/support.html">Suporte e Contato</a>
       </div>
-      <p>&copy; <span id="year"></span> StashFlix App. Todos os direitos reservados.</p>
+      <p>&copy; <span id="year"></span> StashFlix. Todos os direitos reservados.</p>
     </footer>
 
     <script type="module" src="/src/main.js"></script>
-    <script>
-      document.getElementById('year').textContent = new Date().getFullYear();
-    </script>
   </body>
 </html>

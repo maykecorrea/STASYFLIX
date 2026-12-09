@@ -8,12 +8,14 @@
     <title>Termos de Uso | StashFlix</title>
   </head>
   <body>
-    <header>
-      <div class="logo-container">
-        <h1 class="logo-text">STASHFLIX</h1>
-      </div>
+    <header class="site-header">
+      <a href="/index.html" class="logo-container">
+        <img src="/logo.png" alt="Logo StashFlix" class="logo-img" />
+        <span class="logo-text">STASH<span>FLIX</span></span>
+      </a>
       <nav>
         <a href="/index.html">Início</a>
+        <a href="/index.html#desktop-backup" class="nav-highlight">Backup Desktop</a>
         <a href="/privacy.html">Privacidade</a>
         <a href="/terms.html">Termos</a>
         <a href="/support.html">Suporte</a>
@@ -22,36 +24,33 @@
 
     <main class="legal-container">
       <h1>Termos e Condições de Uso</h1>
-      <p>Última atualização: 10 de Julho de 2026</p>
+      <p>Última atualização: 2026</p>
 
       <h2>1. Aceitação dos Termos</h2>
-      <p>Ao baixar ou usar o aplicativo StashFlix, estes termos se aplicam automaticamente a você - portanto, você deve certificar-se de lê-los cuidadosamente antes de usar o aplicativo.</p>
+      <p>Ao utilizar o aplicativo StashFlix ou o Portal de Backup Desktop, você concorda integralmente com estes termos de uso.</p>
 
-      <h2>2. Uso do Aplicativo</h2>
-      <p>O aplicativo StashFlix é fornecido "como está". Embora façamos o máximo para garantir que a criptografia seja inquebrável e os dados estejam seguros, o uso do aplicativo é de sua total responsabilidade.</p>
+      <h2>2. Guarda de Credenciais e Backups</h2>
+      <p>
+        Você é responsável pela confidencialidade da senha da sua conta e do seu PIN local. Recomendamos manter a sincronização em nuvem ativa e realizar downloads periódicos do backup completo via Homepage caso troque ou perca seu aparelho.
+      </p>
 
-      <h2>3. Responsabilidade do Usuário</h2>
-      <p>Você é o único responsável pela guarda do seu PIN (senha). Como os dados são criptografados localmente usando essa senha, a perda do PIN pode resultar em perda total dos seus arquivos. A StashFlix não se responsabiliza por perda de dados por esquecimento de senha, perda de dispositivo ou danos físicos ao hardware.</p>
+      <h2>3. Uso Legal</h2>
+      <p>O StashFlix destina-se exclusivamente ao armazenamento pessoal e lícito de arquivos privados. É estritamente proibido utilizar o serviço para armazenar conteúdo ilegal.</p>
 
-      <h2>4. Assinaturas e Compras no Aplicativo</h2>
-      <p>O StashFlix pode oferecer planos "Premium/PRO" através de assinaturas processadas pelas lojas de aplicativos (Google Play Store). O gerenciamento, cancelamento e política de reembolso dessas assinaturas estão sujeitos aos termos da respectiva loja.</p>
-
-      <h2>5. Modificações no Serviço</h2>
-      <p>A StashFlix reserva-se o direito de fazer alterações no aplicativo ou cobrar por seus serviços, a qualquer momento e por qualquer motivo.</p>
+      <h2>4. Assinaturas e Planos PRO</h2>
+      <p>Recursos avançados podem exigir assinatura ativa processada pelas lojas oficiais (Google Play / App Store). Cancelamentos e reembolsos seguem as políticas da respectiva loja.</p>
     </main>
 
     <footer>
       <div class="footer-links">
+        <a href="/index.html#desktop-backup">Backup Desktop</a>
         <a href="/privacy.html">Política de Privacidade</a>
         <a href="/terms.html">Termos de Uso</a>
         <a href="/support.html">Suporte e Contato</a>
       </div>
-      <p>&copy; <span id="year"></span> StashFlix App. Todos os direitos reservados.</p>
+      <p>&copy; <span id="year"></span> StashFlix. Todos os direitos reservados.</p>
     </footer>
 
     <script type="module" src="/src/main.js"></script>
-    <script>
-      document.getElementById('year').textContent = new Date().getFullYear();
-    </script>
   </body>
 </html>

@@ -1,0 +1,19 @@
+{
+  "rules": {
+    "users": {
+      "$uid": {
+        ".read": "$uid === auth.uid",
+        ".write": "$uid === auth.uid",
+        "planTier": {
+          ".validate": "newData.isString()"
+        },
+        "preferences": {
+          ".validate": "newData.hasChildren()"
+        },
+        "vault_files": {
+          ".validate": "newData.hasChildren()"
+        }
+      }
+    }
+  }
+}

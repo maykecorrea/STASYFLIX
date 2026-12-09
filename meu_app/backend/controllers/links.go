@@ -14,14 +14,14 @@ import (
 
 func generateSecureToken() string {
 	b := make([]byte, 16)
-	rand.Read(b)
+	_, _ = rand.Read(b)
 	return hex.EncodeToString(b)
 }
 
-// GenerateSecureLink cria um link de visualização única
+// GenerateSecureLink creates a one-time expiring view link.
 func GenerateSecureLink(c *gin.Context) {
-	deviceID := c.PostForm("device_id")
-	filePath := c.PostForm("file_path")
+	deviceID := SanitizeSegment(c.PostForm("device_id"), "")
+	filePath := SanitizeSegment(c.PostForm("file_path"), "")
 
 	if deviceID == "" || filePath == "" {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Parâmetros inválidos"})
@@ -34,7 +34,7 @@ func GenerateSecureLink(c *gin.Context) {
 		DeviceID:  deviceID,
 		FilePath:  filePath,
 		CreatedAt: time.Now(),
-		ExpiresAt: time.Now().Add(5 * time.Minute), // Expira em 5 minutos
+		ExpiresAt: time.Now().Add(5 * time.Minute),
 	}
 
 	if err := database.DB.Create(&link).Error; err != nil {
@@ -43,12 +43,12 @@ func GenerateSecureLink(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusOK, gin.H{
-		"shareable_url": fmt.Sprintf("http://localhost:8080/api/links/view/%s", token),
+		"shareable_url": fmt.Sprintf("%s/api/links/view/%s", GetPublicBaseURL(), token),
 		"expires_in":    "5 minutes",
 	})
 }
 
-// ViewSecureLink visualiza e destrói o link
+// ViewSecureLink views and immediately destroys the one-time link.
 func ViewSecureLink(c *gin.Context) {
 	token := c.Param("token")
 
@@ -64,9 +64,6 @@ func ViewSecureLink(c *gin.Context) {
 		return
 	}
 
-	// 1. Em um cenário real, nós faríamos proxy da imagem encriptada aqui
-	// 2. Imediatamente após servir, nós apagamos para garantir a "Visualização Única"
 	database.DB.Delete(&link)
-
 	c.String(http.StatusOK, fmt.Sprintf("🔒 VISUALIZAÇÃO ÚNICA: Exibindo arquivo %s. Este link acabou de ser destruído.", link.FilePath))
 }

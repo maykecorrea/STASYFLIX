@@ -1,22 +1,22 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Alert, ScrollView, ActivityIndicator } from 'react-native';
-import { Colors } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
 import { auth } from '@/src/services/FirebaseConfig';
-import { sendPasswordResetEmail } from 'firebase/auth';
+import { sendPasswordResetEmail, deleteUser } from 'firebase/auth';
+import * as SecureStore from 'expo-secure-store';
 import { registerDevice } from '@/src/services/ApiService';
 import { useAppContext } from '@/src/contexts/AppContext';
+import { getFriendlyFirebaseAuthError } from '@/src/services/FirebaseAuthErrors';
+import { deleteAllUserFirestoreData } from '@/src/services/FirebaseDB';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 
 export default function AccountScreen() {
-  const colorScheme = useColorScheme() ?? 'dark';
-  const theme = Colors[colorScheme];
   const { activePalette: currentColors, userPlan, setUserPlan } = useAppContext();
   const router = useRouter();
 
   const [loading, setLoading] = useState(false);
   const [resetLoading, setResetLoading] = useState(false);
+  const [restoreLoading, setRestoreLoading] = useState(false);
   const [daysRemaining, setDaysRemaining] = useState<number | null>(null);
   const [deviceDetails, setDeviceDetails] = useState<string>('Dispositivo Atual');
 
@@ -29,27 +29,16 @@ export default function AccountScreen() {
         setUserPlan(plan);
         setDeviceDetails((user as any).device_id || 'Dispositivo Atual');
 
-        // Cálculo de expiração para TRIAL ou PRO
         if (plan === 'TRIAL' && (user as any).trial_ends_at) {
           const endsAt = new Date((user as any).trial_ends_at);
-          const now = new Date();
-          const diffTime = endsAt.getTime() - now.getTime();
-          const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+          const diffDays = Math.ceil((endsAt.getTime() - Date.now()) / (1000 * 60 * 60 * 24));
           setDaysRemaining(diffDays > 0 ? diffDays : 0);
-        } else if (plan === 'PRO') {
-          // Se for PRO, calculamos com base em 30 dias a partir da última atualização/criação ou simulamos 30 dias
-          const updatedAt = (user as any).UpdatedAt ? new Date((user as any).UpdatedAt) : new Date();
-          const endsAt = new Date(updatedAt.getTime() + 30 * 24 * 60 * 60 * 1000);
-          const now = new Date();
-          const diffTime = endsAt.getTime() - now.getTime();
-          const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-          setDaysRemaining(diffDays > 0 ? diffDays : 29); // Fallback para 29 se expirar logo
         } else {
           setDaysRemaining(null);
         }
       }
     } catch (error) {
-      console.error('Erro ao buscar dados da conta:', error);
+      console.warn('Erro ao buscar dados da conta:', error);
     } finally {
       setLoading(false);
     }
@@ -74,16 +63,48 @@ export default function AccountScreen() {
         `Um link para redefinir sua senha foi enviado para ${email}. Verifique sua caixa de entrada e spam.`
       );
     } catch (error: any) {
-      Alert.alert('Erro', error.message || 'Ocorreu um erro ao enviar e-mail de redefinição.');
+      Alert.alert('Erro', getFriendlyFirebaseAuthError(error));
     } finally {
       setResetLoading(false);
     }
   };
 
+  const handleRestoreFromCloud = async () => {
+    Alert.alert(
+      'Restaurar Backup da Nuvem',
+      'Deseja baixar todos os arquivos da nuvem desta conta para este celular? Os álbuns originais serão recriados e criptografados localmente.',
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        {
+          text: 'BAIXAR TUDO',
+          onPress: async () => {
+            setRestoreLoading(true);
+            try {
+              const { restoreAllFromCloud } = await import('@/src/services/VaultService');
+              const res = await restoreAllFromCloud(false);
+              if (res.total === 0) {
+                Alert.alert('Nuvem Vazia', 'Nenhum arquivo foi encontrado no backup em nuvem desta conta.');
+              } else {
+                Alert.alert(
+                  'Restauração Concluída',
+                  `Baixados: ${res.downloaded}\nJá no aparelho: ${res.skipped}${res.failed > 0 ? `\nFalhas: ${res.failed}` : ''}`
+                );
+              }
+            } catch (e: any) {
+              Alert.alert('Erro', e?.message || 'Não foi possível restaurar os arquivos da nuvem.');
+            } finally {
+              setRestoreLoading(false);
+            }
+          },
+        },
+      ]
+    );
+  };
+
   const handleNukeAccount = () => {
     Alert.alert(
       '🚨 PROTOCOLO DE EXCLUSÃO',
-      'Isso apagará permanentemente sua conta do servidor e destruirá todas as chaves criptográficas locais. Esta operação é irreversível.',
+      'Isso apagará permanentemente seus arquivos locais, seu backup em nuvem e excluirá sua conta. Esta operação é irreversível.',
       [
         { text: 'Cancelar', style: 'cancel' },
         {
@@ -92,13 +113,35 @@ export default function AccountScreen() {
           onPress: async () => {
             try {
               setLoading(true);
-              const { nukeVault } = await import('@/src/services/VaultService');
+              const currentUser = auth.currentUser;
+              const { nukeVault, deleteAllCloudBackupFiles } = await import('@/src/services/VaultService');
+              await deleteAllCloudBackupFiles();
+              if (currentUser) {
+                await deleteAllUserFirestoreData(currentUser.uid);
+              }
               await nukeVault();
-              // Desconecta o usuário
-              await auth.signOut();
-              Alert.alert('Protocolo Concluído', 'Sua conta e dados foram apagados permanentemente.');
+              await SecureStore.deleteItemAsync('user_pin');
+              await SecureStore.deleteItemAsync('fake_pin');
+              await SecureStore.deleteItemAsync('kamikaze_pin');
+              await SecureStore.deleteItemAsync('has_onboarded');
+
+              if (currentUser) {
+                try {
+                  await deleteUser(currentUser);
+                } catch (delErr: any) {
+                  // Se exigir login recente, desconecta após limpar dados
+                  await auth.signOut();
+                  Alert.alert(
+                    'Dados Apagados',
+                    `Seus dados locais e da nuvem foram apagados. ${getFriendlyFirebaseAuthError(delErr)}`
+                  );
+                  return;
+                }
+              }
+
+              Alert.alert('Protocolo Concluído', 'Sua conta e todos os seus dados foram apagados permanentemente.');
             } catch (error: any) {
-              Alert.alert('Erro', error.message || 'Erro ao deletar conta.');
+              Alert.alert('Erro', getFriendlyFirebaseAuthError(error));
             } finally {
               setLoading(false);
             }
@@ -126,14 +169,14 @@ export default function AccountScreen() {
     );
   }
 
-  const currentUserEmail = auth.currentUser?.email || 'usuario@stashflix.com';
+  const currentUserEmail = auth.currentUser?.email || 'Não autenticado';
 
   return (
     <ScrollView style={[styles.container, { backgroundColor: currentColors.background }]} contentContainerStyle={{ paddingBottom: 100 }}>
       {/* Header */}
       <View style={styles.header}>
         <Text style={[styles.title, { color: currentColors.text }]}>GERENCIAR CONTA</Text>
-        <Text style={[styles.subtitle, { color: currentColors.textSecondary }]}>Configurações de perfil e segurança</Text>
+        <Text style={[styles.subtitle, { color: currentColors.textSecondary }]}>Configurações de perfil, nuvem e segurança</Text>
       </View>
 
       {/* Info Card */}
@@ -154,19 +197,18 @@ export default function AccountScreen() {
           </View>
         </View>
 
-        {/* Plan Details Section */}
         <View style={styles.divider} />
         <View style={styles.infoRow}>
           <Text style={[styles.infoLabel, { color: currentColors.textSecondary }]}>Plano Atual</Text>
           <Text style={[styles.infoValue, { color: currentColors.text }]}>
-            {userPlan === 'PRO' ? 'Acesso Total Militar' : userPlan === 'TRIAL' ? 'Período de Experiência' : 'Gratuito (Limitado)'}
+            {userPlan === 'PRO' ? 'Acesso Total Militar' : userPlan === 'TRIAL' ? 'Período de Experiência' : 'Gratuito'}
           </Text>
         </View>
 
         {daysRemaining !== null && (
           <View style={styles.infoRow}>
             <Text style={[styles.infoLabel, { color: currentColors.textSecondary }]}>Tempo Restante</Text>
-            <Text style={[styles.infoValue, { color: userPlan === 'PRO' ? '#FFD700' : '#FF9F0A', fontFamily: 'SpaceGrotesk_700Bold' }]}>
+            <Text style={[styles.infoValue, { color: '#FF9F0A', fontFamily: 'SpaceGrotesk_700Bold' }]}>
               {daysRemaining} {daysRemaining === 1 ? 'dia' : 'dias'}
             </Text>
           </View>
@@ -184,11 +226,44 @@ export default function AccountScreen() {
         )}
       </View>
 
+      {/* Cloud Multi-Device & Desktop Backup Card */}
+      <Text style={styles.sectionHeader}>NUVEM & MULTI-DISPOSITIVO</Text>
+      <View style={[styles.card, { backgroundColor: currentColors.surface, borderColor: currentColors.border }]}>
+        <TouchableOpacity style={styles.actionRow} onPress={handleRestoreFromCloud} disabled={restoreLoading}>
+          <View style={styles.actionIconContainer}>
+            <Ionicons name="cloud-download-outline" size={20} color="#00D8FF" />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={[styles.actionText, { color: currentColors.text }]}>Baixar Tudo da Nuvem</Text>
+            <Text style={{ color: currentColors.textSecondary, fontSize: 12, marginTop: 2 }}>
+              Restaura todos os álbuns e arquivos da conta neste celular
+            </Text>
+          </View>
+          {restoreLoading ? (
+            <ActivityIndicator size="small" color="#00D8FF" />
+          ) : (
+            <Ionicons name="chevron-forward" size={20} color={currentColors.textSecondary} />
+          )}
+        </TouchableOpacity>
+
+        <View style={styles.divider} />
+
+        <View style={styles.actionRow}>
+          <View style={styles.actionIconContainer}>
+            <Ionicons name="desktop-outline" size={20} color={currentColors.tint} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={[styles.actionText, { color: currentColors.text }]}>Backup Completo no Desktop</Text>
+            <Text style={{ color: currentColors.textSecondary, fontSize: 12, marginTop: 2 }}>
+              Entre com este mesmo e-mail na Homepage StashFlix pelo computador para baixar todo o backup em .ZIP
+            </Text>
+          </View>
+        </View>
+      </View>
+
       {/* Security Actions Card */}
       <Text style={styles.sectionHeader}>AÇÕES E SEGURANÇA</Text>
       <View style={[styles.card, { backgroundColor: currentColors.surface, borderColor: currentColors.border }]}>
-        
-        {/* Reset Password */}
         <TouchableOpacity style={styles.actionRow} onPress={handleResetPassword} disabled={resetLoading}>
           <View style={styles.actionIconContainer}>
             <Ionicons name="key-sharp" size={20} color={currentColors.tint} />
@@ -196,7 +271,7 @@ export default function AccountScreen() {
           <View style={{ flex: 1 }}>
             <Text style={[styles.actionText, { color: currentColors.text }]}>Redefinir Senha</Text>
             <Text style={{ color: currentColors.textSecondary, fontSize: 12, marginTop: 2 }}>
-              Enviar e-mail para atualizar credenciais
+              Enviar e-mail de recuperação para atualizar credenciais
             </Text>
           </View>
           {resetLoading ? (
@@ -208,7 +283,6 @@ export default function AccountScreen() {
 
         <View style={styles.divider} />
 
-        {/* Crypto Status */}
         <View style={styles.actionRow}>
           <View style={styles.actionIconContainer}>
             <Ionicons name="shield-checkmark" size={20} color="#00FF66" />
@@ -216,7 +290,7 @@ export default function AccountScreen() {
           <View style={{ flex: 1 }}>
             <Text style={[styles.actionText, { color: currentColors.text }]}>Criptografia On-Device</Text>
             <Text style={{ color: currentColors.textSecondary, fontSize: 12, marginTop: 2 }}>
-              AES-256 bits ativo e protegendo
+              AES-256-CBC ativo e protegendo o cofre
             </Text>
           </View>
           <Text style={{ color: '#00FF66', fontSize: 12, fontFamily: 'SpaceGrotesk_700Bold' }}>ATIVO</Text>
@@ -224,7 +298,6 @@ export default function AccountScreen() {
 
         <View style={styles.divider} />
 
-        {/* Session ID */}
         <View style={styles.actionRow}>
           <View style={styles.actionIconContainer}>
             <Ionicons name="phone-portrait-outline" size={20} color={currentColors.text} />
@@ -239,22 +312,24 @@ export default function AccountScreen() {
 
         <View style={styles.divider} />
 
-        {/* Logout */}
-        <TouchableOpacity style={styles.actionRow} onPress={async () => {
-          try {
-            await auth.signOut();
-            router.replace('/auth/login');
-          } catch (e) {
-            Alert.alert('Erro', 'Não foi possível sair da conta.');
-          }
-        }}>
+        <TouchableOpacity
+          style={styles.actionRow}
+          onPress={async () => {
+            try {
+              await auth.signOut();
+              router.replace('/auth/login');
+            } catch {
+              Alert.alert('Erro', 'Não foi possível sair da conta.');
+            }
+          }}
+        >
           <View style={styles.actionIconContainer}>
             <Ionicons name="log-out-outline" size={20} color={currentColors.tint} />
           </View>
           <View style={{ flex: 1 }}>
             <Text style={[styles.actionText, { color: currentColors.text }]}>Sair da Conta</Text>
             <Text style={{ color: currentColors.textSecondary, fontSize: 12, marginTop: 2 }}>
-              Encerrar sessão no dispositivo
+              Encerrar sessão neste dispositivo
             </Text>
           </View>
           <Ionicons name="chevron-forward" size={20} color={currentColors.textSecondary} />
@@ -263,13 +338,15 @@ export default function AccountScreen() {
 
       {/* Danger Zone */}
       <Text style={[styles.sectionHeader, { color: '#FF0033' }]}>ZONA DE PERIGO</Text>
-      <TouchableOpacity
-        style={styles.nukeButton}
-        onPress={handleNukeAccount}
-        activeOpacity={0.8}
-      >
-        <Ionicons name="trash-bin-outline" size={20} color="#FF0033" style={{ marginRight: 10 }} />
-        <Text style={styles.nukeText}>APAGAR TUDO E EXCLUIR CONTA</Text>
+      <TouchableOpacity style={styles.nukeButton} onPress={handleNukeAccount} activeOpacity={0.8} disabled={loading}>
+        {loading ? (
+          <ActivityIndicator color="#FF0033" />
+        ) : (
+          <>
+            <Ionicons name="trash-bin-outline" size={20} color="#FF0033" style={{ marginRight: 10 }} />
+            <Text style={styles.nukeText}>APAGAR TUDO E EXCLUIR CONTA</Text>
+          </>
+        )}
       </TouchableOpacity>
     </ScrollView>
   );

@@ -2,6 +2,7 @@ package models
 
 import (
 	"time"
+
 	"gorm.io/gorm"
 )
 
@@ -16,12 +17,14 @@ const (
 type User struct {
 	gorm.Model
 	DeviceID    string    `gorm:"uniqueIndex;not null" json:"device_id"`
+	UserID      string    `gorm:"index" json:"user_id"`
+	Email       string    `gorm:"index" json:"email"`
 	Plan        PlanType  `gorm:"default:'FREE'" json:"plan"`
 	TrialEndsAt time.Time `json:"trial_ends_at"`
 	IsActive    bool      `gorm:"default:true" json:"is_active"`
 }
 
-// IsTrialActive checks if the user is on an active trial
+// IsTrialActive checks if the user is on an active trial.
 func (u *User) IsTrialActive() bool {
 	return u.Plan == PlanTrial && time.Now().Before(u.TrialEndsAt)
 }

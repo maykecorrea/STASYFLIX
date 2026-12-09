@@ -1,8 +1,33 @@
 import React, { useEffect, useState, useCallback } from 'react';
-import { View, Text, StyleSheet, Pressable, FlatList, TextInput, Alert, Modal, Platform, ActivityIndicator, ScrollView } from 'react-native';
-import * as SecureStore from 'expo-secure-store';
+import {
+  View,
+  Text,
+  StyleSheet,
+  Pressable,
+  FlatList,
+  TextInput,
+  Alert,
+  Modal,
+  Platform,
+  ActivityIndicator,
+  ScrollView,
+  RefreshControl,
+} from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
-import { getAlbums, createAlbum, importToAlbum, getCloudCatalog, uploadFileToCloud } from '@/src/services/VaultService';
+import {
+  getAlbums,
+  createAlbum,
+  importToAlbum,
+  getCloudCatalog,
+  uploadFileToCloud,
+  syncVaultToCloud,
+  restoreAllFromCloud,
+  downloadCloudFileToVault,
+  deleteCloudFile,
+  isAlbumPasswordProtected,
+  setAlbumPassword,
+  removeAlbumPassword,
+} from '@/src/services/VaultService';
 import { useAppContext } from '@/src/contexts/AppContext';
 import { Image } from 'expo-image';
 import { BlurView } from 'expo-blur';
@@ -13,16 +38,25 @@ import * as MediaLibrary from 'expo-media-library';
 export default function VaultScreen() {
   const router = useRouter();
   const { activePalette: theme, isFakeVault } = useAppContext();
-  
+
   // Navigation Tabs
   const [mainTab, setMainTab] = useState<'vault' | 'device'>('vault');
   const [vaultSubTab, setVaultSubTab] = useState<'local' | 'cloud'>('local');
 
   // Vault States
-  const [albums, setAlbums] = useState<{id: string; name: string; isLocked?: boolean; previewUri?: string}[]>([]);
+  const [albums, setAlbums] = useState<
+    { id: string; name: string; isLocked?: boolean; previewUri?: string; fileCount?: number }[]
+  >([]);
   const [newAlbumName, setNewAlbumName] = useState('');
   const [cloudFiles, setCloudFiles] = useState<any[]>([]);
-  
+  const [refreshingCloud, setRefreshingCloud] = useState(false);
+
+  // Cloud Sync & Restore Progress States
+  const [cloudBusy, setCloudBusy] = useState(false);
+  const [cloudProgressText, setCloudProgressText] = useState('');
+  const [cloudProgressPercent, setCloudProgressPercent] = useState(0);
+  const [downloadingItemId, setDownloadingItemId] = useState<string | null>(null);
+
   // Device Gallery States
   const [hasPermission, setHasPermission] = useState<boolean | null>(null);
   const [deviceAlbums, setDeviceAlbums] = useState<MediaLibrary.Album[]>([]);
@@ -45,19 +79,153 @@ export default function VaultScreen() {
   const [promptAlbum, setPromptAlbum] = useState('');
   const [promptText, setPromptText] = useState('');
 
+  // Modal real para Proteger Álbum com Senha
+  const [albumPwdModalVisible, setAlbumPwdModalVisible] = useState(false);
+  const [albumPwdTarget, setAlbumPwdTarget] = useState('');
+  const [albumPwdValue, setAlbumPwdValue] = useState('');
+  const [albumPwdConfirm, setAlbumPwdConfirm] = useState('');
+
   const loadAlbums = async () => {
     const fetchedAlbums: any[] = await getAlbums(isFakeVault);
-    for (let album of fetchedAlbums) {
-      const hasLock = await SecureStore.getItemAsync(`pwd_false_${album.name}`);
-      album.isLocked = !!hasLock;
+    for (const album of fetchedAlbums) {
+      album.isLocked = await isAlbumPasswordProtected(album.name);
     }
     setAlbums(fetchedAlbums);
-    
-    // Load Cloud synced files catalog
+
+    // Carrega catálogo da nuvem diretamente do Firestore (multi-dispositivo)
     try {
       const synced = await getCloudCatalog(isFakeVault);
       setCloudFiles(synced);
-    } catch (e) {}
+    } catch {}
+  };
+
+  const handleRefreshCloud = async () => {
+    setRefreshingCloud(true);
+    try {
+      await loadAlbums();
+    } finally {
+      setRefreshingCloud(false);
+    }
+  };
+
+  const handleSyncAllToCloud = async () => {
+    if (isFakeVault) {
+      Alert.alert('Cofre Falso', 'O backup em nuvem está disponível apenas para o cofre principal.');
+      return;
+    }
+    setCloudBusy(true);
+    setCloudProgressPercent(0);
+    setCloudProgressText('Preparando sincronização...');
+    try {
+      const result = await syncVaultToCloud(false, (done: number, total: number, albumName: string) => {
+        const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+        setCloudProgressPercent(pct);
+        setCloudProgressText(`Enviando ${done} de ${total} (${albumName})...`);
+      });
+      await loadAlbums();
+      Alert.alert(
+        'Backup em Nuvem Concluído',
+        `Enviados: ${result.uploaded}\nJá sincronizados: ${result.skipped}${result.failed > 0 ? `\nFalhas: ${result.failed}` : ''}`
+      );
+    } catch (err: any) {
+      Alert.alert('Erro na Sincronização', err?.message || 'Não foi possível enviar os arquivos para a nuvem.');
+    } finally {
+      setCloudBusy(false);
+      setCloudProgressText('');
+      setCloudProgressPercent(0);
+    }
+  };
+
+  const handleRestoreAllFromCloud = async () => {
+    if (isFakeVault) return;
+    if (cloudFiles.length === 0) {
+      Alert.alert('Nuvem Vazia', 'Não há arquivos salvos na nuvem desta conta para restaurar.');
+      return;
+    }
+
+    Alert.alert(
+      'Restaurar Cofre Completo',
+      `Deseja baixar todos os ${cloudFiles.length} arquivos da nuvem para este aparelho? Os álbuns originais serão recriados automaticamente e criptografados no dispositivo.`,
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        {
+          text: 'BAIXAR TUDO',
+          onPress: async () => {
+            setCloudBusy(true);
+            setCloudProgressPercent(0);
+            setCloudProgressText('Iniciando restauração da nuvem...');
+            try {
+              const result = await restoreAllFromCloud(false, (done: number, total: number, currentName: string) => {
+                const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+                setCloudProgressPercent(pct);
+                setCloudProgressText(`Baixando ${done} de ${total}: ${currentName}`);
+              });
+              await loadAlbums();
+              Alert.alert(
+                'Restauração Concluída',
+                `Baixados para este aparelho: ${result.downloaded}\nJá existentes no aparelho: ${result.skipped}${result.failed > 0 ? `\nFalhas: ${result.failed}` : ''}`
+              );
+            } catch (err: any) {
+              Alert.alert('Erro na Restauração', err?.message || 'Não foi possível restaurar os arquivos da nuvem.');
+            } finally {
+              setCloudBusy(false);
+              setCloudProgressText('');
+              setCloudProgressPercent(0);
+            }
+          },
+        },
+      ]
+    );
+  };
+
+  const handleDownloadSingleCloudFile = async (item: any) => {
+    setDownloadingItemId(item.id);
+    try {
+      const ok = await downloadCloudFileToVault(item, isFakeVault);
+      if (ok) {
+        await loadAlbums();
+        Alert.alert('Baixado', `"${item.originalName || item.name}" foi restaurado no álbum "${item.album || 'Main'}".`);
+      } else {
+        Alert.alert('Erro', 'Não foi possível baixar este arquivo da nuvem.');
+      }
+    } finally {
+      setDownloadingItemId(null);
+    }
+  };
+
+  const handleDeleteCloudItem = (item: any) => {
+    Alert.alert(
+      'Excluir da Nuvem',
+      `Deseja remover "${item.originalName || item.name}" permanentemente do backup em nuvem?`,
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        {
+          text: 'Excluir da Nuvem',
+          style: 'destructive',
+          onPress: async () => {
+            await deleteCloudFile(item);
+            await loadAlbums();
+          },
+        },
+      ]
+    );
+  };
+
+  const handleSaveAlbumPassword = async () => {
+    if (albumPwdValue.trim().length < 4) {
+      Alert.alert('Senha Curta', 'A senha do álbum deve ter pelo menos 4 caracteres.');
+      return;
+    }
+    if (albumPwdValue !== albumPwdConfirm) {
+      Alert.alert('Senhas Divergentes', 'A confirmação não coincide com a senha digitada.');
+      return;
+    }
+    await setAlbumPassword(albumPwdTarget, albumPwdValue);
+    setAlbumPwdModalVisible(false);
+    setAlbumPwdValue('');
+    setAlbumPwdConfirm('');
+    await loadAlbums();
+    Alert.alert('Álbum Protegido', `O álbum "${albumPwdTarget}" agora exige senha para abrir.`);
   };
 
   useFocusEffect(
@@ -224,21 +392,13 @@ export default function VaultScreen() {
           text: isLocked ? "Remover Senha" : "Proteger com Senha", 
           onPress: async () => {
             if (isLocked) {
-              await SecureStore.deleteItemAsync(`pwd_false_${albumName}`);
+              await removeAlbumPassword(albumName);
               loadAlbums();
             } else {
-              Alert.alert(
-                "Proteger Álbum",
-                "Digite um PIN de 4 dígitos:",
-                [
-                  { text: "Cancelar", style: "cancel" },
-                  { text: "1234 (Teste)", onPress: async () => {
-                      await SecureStore.setItemAsync(`pwd_false_${albumName}`, '1234');
-                      loadAlbums();
-                    }
-                  }
-                ]
-              );
+              setAlbumPwdTarget(albumName);
+              setAlbumPwdValue('');
+              setAlbumPwdConfirm('');
+              setAlbumPwdModalVisible(true);
             }
           }
         },
@@ -441,37 +601,167 @@ export default function VaultScreen() {
             </View>
           )}
 
-          {/* Sub-aba: Nuvem */}
+          {/* Sub-aba: Nuvem (Multi-Dispositivo & Restauração Completa) */}
           {vaultSubTab === 'cloud' && (
-            <FlatList 
-              data={cloudFiles}
-              keyExtractor={(item, index) => index.toString()}
-              contentContainerStyle={styles.list}
-              renderItem={({ item }) => (
-                <View style={[styles.cloudFileItem, { backgroundColor: theme.surface + '60', borderColor: theme.border + '50' }]}>
-                  <View style={[styles.cloudFileIcon, { backgroundColor: theme.surfaceHighlight }]}>
-                    <Ionicons name="cloud-done-outline" size={20} color={theme.tint} />
-                  </View>
-                  <View style={{ flex: 1 }}>
-                    <Text style={[styles.cloudFileName, { color: theme.text }]} numberOfLines={1}>
-                      {item.name}
-                    </Text>
-                    <Text style={[styles.cloudFileDesc, { color: theme.textSecondary }]}>
-                      Pasta: {item.album} • Synced
-                    </Text>
-                  </View>
-                  <Ionicons name="checkmark-circle" size={18} color="#00FF41" style={{ marginRight: 5 }} />
+            <View style={{ flex: 1 }}>
+              {/* Painel de Ações Cloud */}
+              <View style={{ paddingHorizontal: 20, marginBottom: 12, gap: 10 }}>
+                <View style={{ flexDirection: 'row', gap: 10 }}>
+                  <Pressable
+                    style={({ pressed }) => [
+                      styles.uploadBtn,
+                      {
+                        borderColor: theme.tint,
+                        backgroundColor: theme.tint + '18',
+                        opacity: cloudBusy ? 0.5 : pressed ? 0.8 : 1,
+                      },
+                    ]}
+                    onPress={handleSyncAllToCloud}
+                    disabled={cloudBusy}
+                  >
+                    <Ionicons name="cloud-upload-outline" size={16} color={theme.tint} />
+                    <Text style={[styles.uploadBtnText, { color: theme.tint }]}>SINCRONIZAR AGORA</Text>
+                  </Pressable>
+
+                  <Pressable
+                    style={({ pressed }) => [
+                      styles.uploadBtn,
+                      {
+                        borderColor: '#00D8FF',
+                        backgroundColor: 'rgba(0, 216, 255, 0.14)',
+                        opacity: cloudBusy || cloudFiles.length === 0 ? 0.5 : pressed ? 0.8 : 1,
+                      },
+                    ]}
+                    onPress={handleRestoreAllFromCloud}
+                    disabled={cloudBusy || cloudFiles.length === 0}
+                  >
+                    <Ionicons name="cloud-download-outline" size={16} color="#00D8FF" />
+                    <Text style={[styles.uploadBtnText, { color: '#00D8FF' }]}>BAIXAR TUDO</Text>
+                  </Pressable>
                 </View>
-              )}
-              ListEmptyComponent={
-                <View style={styles.emptyState}>
-                  <Ionicons name="cloud-offline-outline" size={32} color={theme.textSecondary} style={{ marginBottom: 12 }} />
-                  <Text style={{ color: theme.textSecondary, fontFamily: 'Inter_400Regular', textAlign: 'center' }}>
-                    Nenhum arquivo na nuvem ainda. Realize a sincronização nas Configurações.
-                  </Text>
-                </View>
-              }
-            />
+
+                {cloudBusy && (
+                  <View
+                    style={{
+                      backgroundColor: theme.surface,
+                      borderColor: theme.border,
+                      borderWidth: 1,
+                      borderRadius: 10,
+                      padding: 12,
+                    }}
+                  >
+                    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
+                      <Text style={{ color: theme.text, fontSize: 11, fontFamily: 'SpaceGrotesk_700Bold', flex: 1 }} numberOfLines={1}>
+                        {cloudProgressText || 'Processando...'}
+                      </Text>
+                      <Text style={{ color: theme.tint, fontSize: 11, fontFamily: 'SpaceGrotesk_700Bold', marginLeft: 8 }}>
+                        {cloudProgressPercent}%
+                      </Text>
+                    </View>
+                    <View style={{ height: 6, backgroundColor: theme.background, borderRadius: 3, overflow: 'hidden' }}>
+                      <View
+                        style={{
+                          height: '100%',
+                          width: `${Math.max(5, cloudProgressPercent)}%`,
+                          backgroundColor: theme.tint,
+                        }}
+                      />
+                    </View>
+                  </View>
+                )}
+              </View>
+
+              <FlatList
+                data={cloudFiles}
+                keyExtractor={(item, index) => item.id || index.toString()}
+                contentContainerStyle={styles.list}
+                refreshControl={
+                  <RefreshControl
+                    refreshing={refreshingCloud}
+                    onRefresh={handleRefreshCloud}
+                    tintColor={theme.tint}
+                  />
+                }
+                renderItem={({ item }) => {
+                  const isDownloadingThis = downloadingItemId === item.id;
+                  const sizeLabel = item.size
+                    ? `${(item.size / (1024 * 1024)).toFixed(2)} MB`
+                    : (item.extension || '').toUpperCase();
+                  return (
+                    <Pressable
+                      onLongPress={() => handleDeleteCloudItem(item)}
+                      style={[
+                        styles.cloudFileItem,
+                        { backgroundColor: theme.surface + '75', borderColor: theme.border + '60' },
+                      ]}
+                    >
+                      <View style={[styles.cloudFileIcon, { backgroundColor: theme.surfaceHighlight }]}>
+                        <Ionicons
+                          name={item.isDownloadedLocally ? 'cloud-done-outline' : 'cloud-download-outline'}
+                          size={20}
+                          color={item.isDownloadedLocally ? '#00FF66' : '#00D8FF'}
+                        />
+                      </View>
+                      <View style={{ flex: 1, marginRight: 8 }}>
+                        <Text style={[styles.cloudFileName, { color: theme.text }]} numberOfLines={1}>
+                          {item.originalName || item.name}
+                        </Text>
+                        <Text style={[styles.cloudFileDesc, { color: theme.textSecondary }]}>
+                          Álbum: {item.album || 'Main'} • {sizeLabel}
+                          {item.isDownloadedLocally ? ' • No aparelho' : ' • Apenas na nuvem'}
+                        </Text>
+                      </View>
+                      <Pressable
+                        onPress={() => handleDownloadSingleCloudFile(item)}
+                        disabled={isDownloadingThis || cloudBusy}
+                        style={{
+                          paddingHorizontal: 10,
+                          paddingVertical: 7,
+                          borderRadius: 8,
+                          backgroundColor: item.isDownloadedLocally ? 'rgba(0,255,102,0.12)' : 'rgba(0,216,255,0.15)',
+                          borderWidth: 1,
+                          borderColor: item.isDownloadedLocally ? '#00FF66' : '#00D8FF',
+                        }}
+                      >
+                        {isDownloadingThis ? (
+                          <ActivityIndicator size="small" color="#00D8FF" />
+                        ) : (
+                          <Ionicons
+                            name={item.isDownloadedLocally ? 'checkmark' : 'download-outline'}
+                            size={16}
+                            color={item.isDownloadedLocally ? '#00FF66' : '#00D8FF'}
+                          />
+                        )}
+                      </Pressable>
+                    </Pressable>
+                  );
+                }}
+                ListEmptyComponent={
+                  <View style={styles.emptyState}>
+                    <Ionicons
+                      name="cloud-offline-outline"
+                      size={36}
+                      color={theme.textSecondary}
+                      style={{ marginBottom: 12 }}
+                    />
+                    <Text style={{ color: theme.text, fontFamily: 'SpaceGrotesk_700Bold', fontSize: 14, marginBottom: 6 }}>
+                      Nenhum backup na nuvem
+                    </Text>
+                    <Text
+                      style={{
+                        color: theme.textSecondary,
+                        fontFamily: 'Inter_400Regular',
+                        textAlign: 'center',
+                        fontSize: 12,
+                        lineHeight: 18,
+                      }}
+                    >
+                      Toque em &quot;SINCRONIZAR AGORA&quot; para enviar seus arquivos para a nuvem e poder baixá-los em outro celular ou no Desktop pela Homepage.
+                    </Text>
+                  </View>
+                }
+              />
+            </View>
           )}
         </View>
       )}
@@ -694,6 +984,48 @@ export default function VaultScreen() {
                 style={{ backgroundColor: theme.tint, paddingHorizontal: 20, paddingVertical: 12, borderRadius: 8 }}
               >
                 <Text style={{ color: '#FFF', fontFamily: 'SpaceGrotesk_700Bold' }}>Salvar</Text>
+              </Pressable>
+            </View>
+          </View>
+        </View>
+      </Modal>
+
+      {/* Modal para Definir Senha Real do Álbum */}
+      <Modal visible={albumPwdModalVisible} transparent animationType="fade">
+        <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.82)', justifyContent: 'center', alignItems: 'center', padding: 20 }}>
+          <View style={{ width: '100%', maxWidth: 380, backgroundColor: theme.surface, padding: 24, borderRadius: 16, borderWidth: 1, borderColor: theme.border }}>
+            <Text style={{ color: theme.text, fontSize: 18, fontFamily: 'SpaceGrotesk_700Bold', marginBottom: 6 }}>
+              Proteger Álbum
+            </Text>
+            <Text style={{ color: theme.textSecondary, marginBottom: 16, fontFamily: 'Inter_400Regular', fontSize: 13 }}>
+              Defina uma senha para bloquear o acesso ao álbum &quot;{albumPwdTarget}&quot;.
+            </Text>
+            <TextInput
+              style={{ backgroundColor: theme.background, color: theme.text, padding: 14, borderRadius: 10, borderWidth: 1, borderColor: theme.border, marginBottom: 12, fontFamily: 'SpaceGrotesk_400Regular' }}
+              placeholder="Nova senha (mín. 4 caracteres)"
+              placeholderTextColor={theme.textSecondary}
+              secureTextEntry
+              value={albumPwdValue}
+              onChangeText={setAlbumPwdValue}
+              autoFocus
+            />
+            <TextInput
+              style={{ backgroundColor: theme.background, color: theme.text, padding: 14, borderRadius: 10, borderWidth: 1, borderColor: theme.border, marginBottom: 20, fontFamily: 'SpaceGrotesk_400Regular' }}
+              placeholder="Confirmar senha"
+              placeholderTextColor={theme.textSecondary}
+              secureTextEntry
+              value={albumPwdConfirm}
+              onChangeText={setAlbumPwdConfirm}
+            />
+            <View style={{ flexDirection: 'row', justifyContent: 'flex-end', gap: 10 }}>
+              <Pressable onPress={() => setAlbumPwdModalVisible(false)} style={{ padding: 12 }}>
+                <Text style={{ color: theme.textSecondary, fontFamily: 'SpaceGrotesk_700Bold' }}>Cancelar</Text>
+              </Pressable>
+              <Pressable
+                onPress={handleSaveAlbumPassword}
+                style={{ backgroundColor: theme.tint, paddingHorizontal: 20, paddingVertical: 12, borderRadius: 8 }}
+              >
+                <Text style={{ color: '#000', fontFamily: 'SpaceGrotesk_700Bold' }}>Proteger</Text>
               </Pressable>
             </View>
           </View>

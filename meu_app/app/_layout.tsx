@@ -1,5 +1,5 @@
 import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
-import { Stack } from 'expo-router';
+import { Stack, useRouter, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import React, { useState, useEffect, useRef } from 'react';
 import { AppState, AppStateStatus, BackHandler, Alert, Platform } from 'react-native';
@@ -10,19 +10,23 @@ import { Inter_400Regular, Inter_600SemiBold } from '@expo-google-fonts/inter';
 import * as SplashScreen from 'expo-splash-screen';
 import * as ScreenCapture from 'expo-screen-capture';
 import 'react-native-reanimated';
+import { onAuthStateChanged } from 'firebase/auth';
+
 import { triggerCustomAlert } from '@/src/services/CustomAlertService';
 import { CustomAlertModal } from '@/components/CustomAlertModal';
+import { useColorScheme } from '@/hooks/use-color-scheme';
+import LockScreen from '@/components/LockScreen';
+import { AppProvider } from '@/src/contexts/AppContext';
+import { auth } from '@/src/services/FirebaseConfig';
 
-// Patch global Alert.alert
+// Patch global Alert.alert para utilizar o modal estilizado do app
 Alert.alert = (title, message, buttons) => {
   triggerCustomAlert(title || '', message || '', buttons);
 };
 
-import { useColorScheme } from '@/hooks/use-color-scheme';
-import LockScreen from '@/components/LockScreen';
-
 SplashScreen.preventAutoHideAsync();
-// Proteção Anti-Print configurável
+
+// Proteção Anti-Print inicial
 (async () => {
   try {
     const blockPrints = await SecureStore.getItemAsync('block_prints_enabled');
@@ -31,14 +35,10 @@ SplashScreen.preventAutoHideAsync();
     } else {
       await ScreenCapture.allowScreenCaptureAsync();
     }
-  } catch (e) {
+  } catch {
+    // Ignorado em plataformas sem suporte
   }
 })();
-
-import { AppProvider } from '@/src/contexts/AppContext';
-import { useRouter, useSegments } from 'expo-router';
-import { onAuthStateChanged } from 'firebase/auth';
-import { auth } from '@/src/services/FirebaseConfig';
 
 export const unstable_settings = {
   anchor: '(drawer)',
@@ -63,9 +63,13 @@ export default function RootLayout() {
   useEffect(() => {
     const subscriber = onAuthStateChanged(auth, (authUser) => {
       setUser(authUser);
+      if (!authUser) {
+        // Garante que a tela de login nunca fique bloqueada atrás do LockScreen após logout
+        setIsLocked(false);
+      }
       setAuthInitialized(true);
     });
-    return subscriber; // unsubscribe on unmount
+    return subscriber;
   }, []);
 
   useEffect(() => {
@@ -74,10 +78,8 @@ export default function RootLayout() {
     const inAuthGroup = segments[0] === 'auth';
 
     if (!user && !inAuthGroup) {
-      // User is not logged in, but trying to access a secure screen
       router.replace('/auth/login');
     } else if (user && inAuthGroup) {
-      // User is logged in, but trying to access login/register
       router.replace('/');
     }
   }, [user, authInitialized, segments]);
@@ -88,24 +90,26 @@ export default function RootLayout() {
     }
   }, [fontsLoaded, authInitialized]);
 
+  const shouldLockNow = async () => {
+    const currentUser = auth.currentUser;
+    if (!currentUser) return false;
+    const hasOnboarded = await SecureStore.getItemAsync('has_onboarded');
+    const savedPin = await SecureStore.getItemAsync('user_pin');
+    return hasOnboarded === 'true' && !!savedPin;
+  };
+
   useEffect(() => {
-    // Check initial lock state and register device
     const initApp = async () => {
-      // Registrar no backend silently
       import('@/src/services/ApiService').then(({ registerDevice }) => {
         registerDevice();
       });
 
-      // INICIALIZAÇÃO REVENUECAT (PAGAMENTOS IAP)
+      // Inicialização RevenueCat apenas quando a API key estiver configurada via ambiente
       try {
-        // 👇👇👇 COLE SUA CHAVE DO REVENUECAT AQUI 👇👇👇
-        const rcApiKey = process.env.EXPO_PUBLIC_RC_API_KEY || 'COLOQUE_A_CHAVE_AQUI'; 
-        
-        if (rcApiKey !== 'COLOQUE_A_CHAVE_AQUI') {
-          Purchases.setLogLevel(Purchases.LOG_LEVEL.DEBUG);
-          if (Platform.OS === 'ios') {
-            Purchases.configure({ apiKey: rcApiKey });
-          } else if (Platform.OS === 'android') {
+        const rcApiKey = process.env.EXPO_PUBLIC_RC_API_KEY?.trim();
+        if (rcApiKey && rcApiKey.length > 10) {
+          Purchases.setLogLevel(Purchases.LOG_LEVEL.WARN);
+          if (Platform.OS === 'ios' || Platform.OS === 'android') {
             Purchases.configure({ apiKey: rcApiKey });
           }
         }
@@ -113,7 +117,6 @@ export default function RootLayout() {
         console.warn('RevenueCat init error', e);
       }
 
-      // Configura a proteção de print (ScreenCapture) conforme a escolha do usuário
       const blockPrints = await SecureStore.getItemAsync('block_prints_enabled');
       try {
         if (blockPrints === 'true') {
@@ -121,29 +124,25 @@ export default function RootLayout() {
         } else {
           await ScreenCapture.allowScreenCaptureAsync();
         }
-      } catch (e) {}
+      } catch {}
 
-      const hasOnboarded = await SecureStore.getItemAsync('has_onboarded');
-      if (hasOnboarded === 'true') {
-        setIsLocked(true); // Bloqueio ativado na inicialização
+      if (await shouldLockNow()) {
+        setIsLocked(true);
       }
 
-      // 🚨 Protocolo Dead Man's Switch (Autodestruição)
+      // Protocolo Dead Man's Switch (Autodestruição por inatividade)
       const destructDays = await SecureStore.getItemAsync('auto_destruct_days');
       if (destructDays) {
         const lastLoginStr = await SecureStore.getItemAsync('last_login_timestamp');
         if (lastLoginStr) {
           const lastLogin = new Date(lastLoginStr).getTime();
-          const now = Date.now();
-          const daysPassed = (now - lastLogin) / (1000 * 60 * 60 * 24);
-          
-          if (daysPassed > parseInt(destructDays)) {
+          const daysPassed = (Date.now() - lastLogin) / (1000 * 60 * 60 * 24);
+          if (daysPassed > parseInt(destructDays, 10)) {
+            const { nukeVault } = await import('@/src/services/VaultService');
+            await nukeVault();
             await SecureStore.deleteItemAsync('user_pin');
             await SecureStore.deleteItemAsync('has_onboarded');
-            try {
-              const FileSystem = await import('expo-file-system/legacy');
-              await FileSystem.deleteAsync(FileSystem.documentDirectory + 'SQLite', { idempotent: true });
-            } catch (err) {}
+            setIsLocked(false);
           }
         }
       }
@@ -155,40 +154,34 @@ export default function RootLayout() {
         appState.current.match(/active/) &&
         (nextAppState === 'inactive' || nextAppState === 'background')
       ) {
-        // App went to background
-        const hasOnboarded = await SecureStore.getItemAsync('has_onboarded');
-        if (hasOnboarded === 'true') {
-          setIsLocked(true); // Bloqueio background ativado
+        if (await shouldLockNow()) {
+          setIsLocked(true);
         }
 
         const ghostMode = await SecureStore.getItemAsync('ghost_mode_enabled');
         if (ghostMode === 'true') {
           try {
             BackHandler.exitApp();
-          } catch (e) {
-            // ignorado
-          }
+          } catch {}
         }
       }
       appState.current = nextAppState;
     });
 
-    // 🚨 Shake-to-Lock (Sensor de Pânico)
+    // Shake-to-Lock (Sensor de Pânico)
     let accelSubscription: any;
-    import('expo-sensors').then(({ Accelerometer }) => {
-      Accelerometer.setUpdateInterval(400);
-      accelSubscription = Accelerometer.addListener(accelerometerData => {
-        const { x, y, z } = accelerometerData;
-        const acceleration = Math.sqrt(x * x + y * y + z * z);
-        if (acceleration > 2.5) { // Limiar de força g
-          SecureStore.getItemAsync('has_onboarded').then(onboarded => {
-            if (onboarded === 'true') {
-              setIsLocked(true);
-            }
-          });
-        }
-      });
-    }).catch(e => {});
+    import('expo-sensors')
+      .then(({ Accelerometer }) => {
+        Accelerometer.setUpdateInterval(400);
+        accelSubscription = Accelerometer.addListener(async (accelerometerData) => {
+          const { x, y, z } = accelerometerData;
+          const acceleration = Math.sqrt(x * x + y * y + z * z);
+          if (acceleration > 2.5 && (await shouldLockNow())) {
+            setIsLocked(true);
+          }
+        });
+      })
+      .catch(() => {});
 
     return () => {
       subscription.remove();
@@ -201,6 +194,8 @@ export default function RootLayout() {
   if (!fontsLoaded) {
     return null;
   }
+
+  const showLockScreen = isLocked && !!user && segments[0] !== 'auth';
 
   return (
     <AppProvider>
@@ -215,12 +210,13 @@ export default function RootLayout() {
           <Stack.Screen name="permissions" />
           <Stack.Screen name="setup-pin" />
           <Stack.Screen name="confirm-pin" />
+          <Stack.Screen name="recovery-email" />
           <Stack.Screen name="paywall" options={{ presentation: 'modal' }} />
           <Stack.Screen name="disguise" options={{ presentation: 'modal' }} />
           <Stack.Screen name="decoy" options={{ presentation: 'modal' }} />
         </Stack>
         <StatusBar style="auto" />
-        <LockScreen visible={isLocked} onUnlocked={() => setIsLocked(false)} />
+        <LockScreen visible={showLockScreen} onUnlocked={() => setIsLocked(false)} />
         <CustomAlertModal />
       </ThemeProvider>
     </AppProvider>

@@ -84,10 +84,13 @@ export default function SettingsScreen() {
       const blockPrintsPref = await SecureStore.getItemAsync('block_prints_enabled');
       if (blockPrintsPref === 'true') setBlockPrints(true);
 
+      const cloudSyncPref = await SecureStore.getItemAsync('cloud_sync_enabled');
+      if (cloudSyncPref === 'true') setCloudSync(true);
+
       const videoPref = await SecureStore.getItemAsync('intruder_video_duration');
       if (videoPref) setIntruderVideoDuration(videoPref as any);
 
-      // Função utilitária para contar arquivos
+      // Conta apenas arquivos reais (ignora _thumb e a pasta Trash na contagem principal)
       const countFilesInDir = async (dirPath: string) => {
         let count = 0;
         try {
@@ -95,26 +98,24 @@ export default function SettingsScreen() {
           if (info.exists) {
             const contents = await FileSystem.readDirectoryAsync(dirPath);
             for (const item of contents) {
+              if (item === 'Trash' || item === 'cloud_catalog.json') continue;
               const itemPath = dirPath + item + '/';
               const itemInfo = await FileSystem.getInfoAsync(itemPath);
               if (itemInfo.exists && itemInfo.isDirectory) {
                 const files = await FileSystem.readDirectoryAsync(itemPath);
-                count += files.length;
+                count += files.filter((f) => !f.endsWith('_thumb')).length;
               }
             }
           }
-        } catch (e) {}
+        } catch {}
         return count;
       };
-      // Conta arquivos do Cofre Falso
       setDecoyCount(await countFilesInDir(FileSystem.documentDirectory + 'DecoyVault/'));
-      // Conta arquivos do Cofre Principal
       setMainCount(await countFilesInDir(FileSystem.documentDirectory + 'SecureVault/'));
-      // Lixeira
       try {
-         const trashFiles = await FileSystem.readDirectoryAsync(FileSystem.documentDirectory + 'SecureVault/Trash/');
-         setTrashCount(trashFiles.length);
-      } catch (e) {}
+        const trashFiles = await FileSystem.readDirectoryAsync(FileSystem.documentDirectory + 'SecureVault/Trash/');
+        setTrashCount(trashFiles.filter((f) => !f.endsWith('_thumb')).length);
+      } catch {}
     };
     fetchSettings();
   }, []);
@@ -124,17 +125,17 @@ export default function SettingsScreen() {
     await SecureStore.setItemAsync('breakin_alerts', value ? 'true' : 'false');
     try {
       await syncSettingsToCloud();
-    } catch (e) {}
+    } catch {}
   };
 
   const handleToggleGhostMode = async (value: boolean) => {
     if (value && userPlan === 'FREE') {
       Alert.alert(
-        'Acesso Restrito', 
+        'Acesso Restrito',
         'O Modo Fantasma (Ghost Mode) é um recurso exclusivo do Plano PRO.',
         [
           { text: 'Cancelar', style: 'cancel' },
-          { text: 'VER PLANOS', onPress: () => router.push('/paywall') }
+          { text: 'VER PLANOS', onPress: () => router.push('/paywall') },
         ]
       );
       return;
@@ -142,22 +143,18 @@ export default function SettingsScreen() {
     setGhostMode(value);
     await SecureStore.setItemAsync('ghost_mode_enabled', value ? 'true' : 'false');
     try {
-      // Proteção de print (ScreenCapture) desativada completamente a pedido do usuário
-      await ScreenCapture.allowScreenCaptureAsync();
       await syncSettingsToCloud();
-    } catch (e) {
-      console.log('Erro ao alterar permissão de captura:', e);
-    }
+    } catch {}
   };
 
   const handleToggleBlockPrints = async (value: boolean) => {
     if (value && userPlan === 'FREE') {
       Alert.alert(
-        'Acesso Restrito', 
+        'Acesso Restrito',
         'A Proteção Anti-Print é um recurso exclusivo do Plano PRO.',
         [
           { text: 'Cancelar', style: 'cancel' },
-          { text: 'VER PLANOS', onPress: () => router.push('/paywall') }
+          { text: 'VER PLANOS', onPress: () => router.push('/paywall') },
         ]
       );
       return;
@@ -179,11 +176,11 @@ export default function SettingsScreen() {
   const handleToggleSpyMic = async (value: boolean) => {
     if (value && userPlan === 'FREE') {
       Alert.alert(
-        'Acesso Restrito', 
+        'Acesso Restrito',
         'O Microfone Espião é um recurso exclusivo do Plano PRO.',
         [
           { text: 'Cancelar', style: 'cancel' },
-          { text: 'VER PLANOS', onPress: () => router.push('/paywall') }
+          { text: 'VER PLANOS', onPress: () => router.push('/paywall') },
         ]
       );
       return;
@@ -192,29 +189,35 @@ export default function SettingsScreen() {
     await SecureStore.setItemAsync('spy_mic_enabled', value ? 'true' : 'false');
     try {
       await syncSettingsToCloud();
-    } catch (e) {}
+    } catch {}
   };
 
   const handleToggleSync = async (value: boolean) => {
     if (value && userPlan === 'FREE') {
       Alert.alert(
-        'Acesso Restrito', 
-        'O Backup Descentralizado é um recurso exclusivo do Plano PRO.',
+        'Acesso Restrito',
+        'O Backup em Nuvem Multi-Dispositivo é um recurso exclusivo do Plano PRO.',
         [
           { text: 'Cancelar', style: 'cancel' },
-          { text: 'VER PLANOS', onPress: () => router.push('/paywall') }
+          { text: 'VER PLANOS', onPress: () => router.push('/paywall') },
         ]
       );
       return;
     }
     setCloudSync(value);
-    
-    // Executa a Sincronização Serverless
+    await SecureStore.setItemAsync('cloud_sync_enabled', value ? 'true' : 'false');
+    try {
+      await syncSettingsToCloud();
+    } catch {}
+
     if (value) {
-      Alert.alert('Sincronização Iniciada', 'Comprimindo e enviando arquivos diretamente para a Nuvem de forma segura...');
+      Alert.alert('Sincronização Iniciada', 'Enviando arquivos pendentes para o backup em nuvem da sua conta...');
       const { syncVaultToCloud } = await import('@/src/services/VaultService');
-      const total = await syncVaultToCloud(false); // No need to pass isFakeVault here directly unless we want to, wait we can just pass false. Actually let's assume we sync the main vault.
-      Alert.alert('Sucesso', `${total} arquivos sincronizados com compressão On-Device.`);
+      const result = await syncVaultToCloud(false);
+      Alert.alert(
+        'Sincronização Concluída',
+        `Enviados: ${result.uploaded}\nJá sincronizados: ${result.skipped}${result.failed > 0 ? `\nFalhas: ${result.failed}` : ''}`
+      );
     }
   };
 
@@ -510,7 +513,7 @@ export default function SettingsScreen() {
           <View style={styles.statsGrid}>
             <View style={[styles.telemetryGridCell, { backgroundColor: theme.surfaceHighlight + '20', borderColor: theme.border + '33' }]}>
               <Text style={[styles.gridLabel, { color: theme.textSecondary, opacity: 0.5 }]}>ALGORITMO</Text>
-              <Text style={[styles.gridValue, { color: theme.text }]}>AES-GCM-256</Text>
+              <Text style={[styles.gridValue, { color: theme.text }]}>AES-256-CBC</Text>
             </View>
             <View style={[styles.telemetryGridCell, { backgroundColor: theme.surfaceHighlight + '20', borderColor: theme.border + '33' }]}>
               <Text style={[styles.gridLabel, { color: theme.textSecondary, opacity: 0.5 }]}>ESPAÇO ESTIMADO</Text>

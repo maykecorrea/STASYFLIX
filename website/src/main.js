@@ -1,3 +1,10 @@
-console.log('StashFlix Landing Page Inicializada.');
+import { initDesktopBackupPortal } from './desktop-backup.js';
 
-console.log('StashFlix Landing Page Inicializada.');
+document.addEventListener('DOMContentLoaded', () => {
+  const yearEl = document.getElementById('year');
+  if (yearEl) {
+    yearEl.textContent = String(new Date().getFullYear());
+  }
+
+  initDesktopBackupPortal();
+});

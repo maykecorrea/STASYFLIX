@@ -1,0 +1,25 @@
+# Credentials & Secrets (NEVER commit)
+*-firebase-adminsdk-*.json
+serviceAccountKey.json
+.env
+.env.local
+.env.*.local
+
+# Databases & local storage
+*.db
+*.db-journal
+*.sqlite
+meu_app/backend/storage/
+
+# Dependencies & Build outputs
+node_modules/
+dist/
+build/
+.next/
+.expo/
+out/
+
+# Office temp lock files & OS files
+~$*
+.DS_Store
+Thumbs.db

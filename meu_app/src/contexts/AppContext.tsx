@@ -140,13 +140,18 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
     const unsubscribeAuth = onAuthStateChanged(auth, async (user) => {
       if (user) {
         try {
-          const { loadSettingsFromCloud } = await import('@/src/services/FirebaseDB');
+          const { loadSettingsFromCloud, syncSettingsToCloud } = await import('@/src/services/FirebaseDB');
           const prefs = await loadSettingsFromCloud();
           if (prefs) {
             if (prefs.app_theme) setThemeState(prefs.app_theme);
             if (prefs.app_color_scheme) setColorSchemeState(prefs.app_color_scheme);
             if (prefs.disguise_mode) setDisguiseModeState(prefs.disguise_mode);
             if (prefs.user_plan) setUserPlanState(prefs.user_plan);
+          }
+          // Garante que o hash do PIN local fique sincronizado na nuvem para uso imediato no Portal Web
+          const localPin = await SecureStore.getItemAsync('user_pin');
+          if (localPin) {
+            syncSettingsToCloud().catch(() => {});
           }
         } catch (e) {
           console.warn("Erro ao carregar dados do usuário no AppContext", e);

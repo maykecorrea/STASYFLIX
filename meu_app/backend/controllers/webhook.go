@@ -1,48 +1,59 @@
 package controllers
 
 import (
+	"crypto/subtle"
 	"log"
 	"net/http"
+	"os"
 	"safevault-backend/database"
 	"safevault-backend/models"
+	"strings"
 
 	"github.com/gin-gonic/gin"
 )
 
 type RevenueCatWebhook struct {
 	Event struct {
-		Type        string `json:"type"` // e.g., INITIAL_PURCHASE, RENEWAL, CANCELLATION
-		AppUserID   string `json:"app_user_id"` // This maps to our DeviceID for now
-		Entitlement string `json:"entitlement_id"` // e.g., "pro"
+		Type        string `json:"type"`
+		AppUserID   string `json:"app_user_id"`
+		Entitlement string `json:"entitlement_id"`
 	} `json:"event"`
 }
 
-// HandleRevenueCatWebhook processes subscription events from Apple/Google via RevenueCat
+// HandleRevenueCatWebhook validates webhook authorization secret and updates user subscription plan.
 func HandleRevenueCatWebhook(c *gin.Context) {
+	expectedSecret := strings.TrimSpace(os.Getenv("REVENUECAT_WEBHOOK_SECRET"))
+	if expectedSecret != "" {
+		authHeader := strings.TrimSpace(c.GetHeader("Authorization"))
+		token := strings.TrimPrefix(authHeader, "Bearer ")
+		if subtle.ConstantTimeCompare([]byte(token), []byte(expectedSecret)) != 1 {
+			c.JSON(http.StatusUnauthorized, gin.H{"error": "Assinatura de webhook não autorizada"})
+			return
+		}
+	}
+
 	var payload RevenueCatWebhook
 	if err := c.ShouldBindJSON(&payload); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Payload inválido"})
 		return
 	}
 
-	deviceID := payload.Event.AppUserID
+	appUserID := SanitizeSegment(payload.Event.AppUserID, "")
 	eventType := payload.Event.Type
 
-	log.Printf("Webhook Recebido: Tipo=%s, Usuario=%s", eventType, deviceID)
+	log.Printf("Webhook Recebido: Tipo=%s, Usuario=%s", eventType, appUserID)
 
 	var user models.User
-	if err := database.DB.Where("device_id = ?", deviceID).First(&user).Error; err != nil {
+	if err := database.DB.Where("device_id = ? OR user_id = ?", appUserID, appUserID).First(&user).Error; err != nil {
 		c.JSON(http.StatusNotFound, gin.H{"error": "Usuário não encontrado no banco de dados"})
 		return
 	}
 
 	switch eventType {
-	case "INITIAL_PURCHASE", "RENEWAL":
+	case "INITIAL_PURCHASE", "RENEWAL", "UNCANCELLATION":
 		user.Plan = models.PlanPro
-		log.Println("Usuário promovido para PRO via Webhook!")
 	case "CANCELLATION", "EXPIRATION":
 		user.Plan = models.PlanFree
-		log.Println("Assinatura cancelada/expirada. Usuário rebaixado para FREE.")
 	}
 
 	database.DB.Save(&user)

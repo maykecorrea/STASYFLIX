@@ -10,6 +10,9 @@ import { Audio } from 'expo-av';
 import { useRouter } from 'expo-router';
 import { Vibration } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { EmailAuthProvider, reauthenticateWithCredential, sendPasswordResetEmail } from 'firebase/auth';
+import { auth } from '@/src/services/FirebaseConfig';
+import { getFriendlyFirebaseAuthError } from '@/src/services/FirebaseAuthErrors';
 
 interface LockScreenProps {
   visible: boolean;
@@ -36,6 +39,12 @@ export default function LockScreen({ visible, onUnlocked }: LockScreenProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResultsVisible, setSearchResultsVisible] = useState(false);
 
+  // Recuperação de PIN via Senha da Conta / E-mail
+  const [pinRecoveryVisible, setPinRecoveryVisible] = useState(false);
+  const [accountPassword, setAccountPassword] = useState('');
+  const [newPinInput, setNewPinInput] = useState('');
+  const [recoveryLoading, setRecoveryLoading] = useState(false);
+
   const shakeOffset = useSharedValue(0);
 
   const triggerShake = () => {
@@ -57,6 +66,9 @@ export default function LockScreen({ visible, onUnlocked }: LockScreenProps) {
       setErrorCount(0);
       setCrashKeypadVisible(false);
       setBrowserKeypadVisible(false);
+      setPinRecoveryVisible(false);
+      setAccountPassword('');
+      setNewPinInput('');
       setSearchQuery('');
       setSearchResultsVisible(false);
       setTapHistory([]);
@@ -80,28 +92,76 @@ export default function LockScreen({ visible, onUnlocked }: LockScreenProps) {
   const cameraRef = React.useRef<CameraView>(null);
   const [permission, requestPermission] = useCameraPermissions();
 
+  const handleRecoverPinWithAccountPassword = async () => {
+    const currentUser = auth.currentUser;
+    if (!currentUser || !currentUser.email) {
+      Alert.alert('Erro', 'Sessão de conta não encontrada. Faça login novamente.');
+      return;
+    }
+    if (!accountPassword) {
+      Alert.alert('Campo Obrigatório', 'Digite a senha da sua conta StashFlix.');
+      return;
+    }
+    if (!/^\d{4}$/.test(newPinInput)) {
+      Alert.alert('PIN Inválido', 'O novo PIN deve conter exatamente 4 dígitos numéricos.');
+      return;
+    }
+
+    setRecoveryLoading(true);
+    try {
+      const credential = EmailAuthProvider.credential(currentUser.email, accountPassword);
+      await reauthenticateWithCredential(currentUser, credential);
+      await SecureStore.setItemAsync('user_pin', newPinInput);
+      import('@/src/services/FirebaseDB')
+        .then(({ syncSettingsToCloud }) => syncSettingsToCloud())
+        .catch(() => {});
+
+      setPinRecoveryVisible(false);
+      setAccountPassword('');
+      setNewPinInput('');
+      setFakeVault(false);
+      setErrorCount(0);
+      await SecureStore.setItemAsync('last_login_timestamp', new Date().toISOString());
+      Alert.alert('PIN Redefinido', 'Seu novo PIN foi salvo com sucesso.');
+      onUnlocked();
+    } catch (error: any) {
+      Alert.alert('Falha na Verificação', getFriendlyFirebaseAuthError(error));
+    } finally {
+      setRecoveryLoading(false);
+    }
+  };
+
+  const handleSendAccountResetEmail = async () => {
+    const email = auth.currentUser?.email;
+    if (!email) {
+      Alert.alert('Erro', 'E-mail da conta não encontrado.');
+      return;
+    }
+    setRecoveryLoading(true);
+    try {
+      await sendPasswordResetEmail(auth, email);
+      Alert.alert(
+        'E-mail Enviado',
+        `Enviamos um link de recuperação de senha para ${email}. Após redefinir a senha da conta, use-a aqui para redefinir seu PIN.`
+      );
+    } catch (error: any) {
+      Alert.alert('Erro', getFriendlyFirebaseAuthError(error));
+    } finally {
+      setRecoveryLoading(false);
+    }
+  };
+
+  // Captura 100% silenciosa — nunca exibe Alert expondo a detecção para o intruso
   const captureIntruder = async () => {
     try {
-      // Verifica se a permissão foi dada e se a configuração de alerta está ativada
       const alertsEnabled = await SecureStore.getItemAsync('breakin_alerts');
-      if (alertsEnabled === 'false') {
-        Alert.alert('Aviso', 'A função de selfie de intruso está desligada nas configurações!');
-        return;
-      }
-      if (!permission?.granted) {
-        Alert.alert('Aviso', 'O aplicativo não tem permissão para usar a câmera.');
-        return;
-      }
-
-      if (!cameraRef.current) {
-        Alert.alert('Aviso', 'O hardware da câmera ainda não terminou de ligar. Tente errar de novo.');
-        return;
-      }
+      if (alertsEnabled === 'false') return;
+      if (!permission?.granted || !cameraRef.current) return;
 
       const videoDuration = await SecureStore.getItemAsync('intruder_video_duration');
       const isVideo = videoDuration && videoDuration !== '0';
 
-        const logAlert = async (uri: string, type: 'photo' | 'video') => {
+      const logAlert = async (uri: string, type: 'photo' | 'video') => {
         const timestamp = new Date().toISOString();
         const logsStr = await AsyncStorage.getItem('intruder_alerts');
         let logs = logsStr ? JSON.parse(logsStr) : [];
@@ -110,7 +170,7 @@ export default function LockScreen({ visible, onUnlocked }: LockScreenProps) {
         await AsyncStorage.setItem('intruder_alerts', JSON.stringify(logs));
       };
 
-      // Alarme Sonoro de Pânico
+      // Alarme Sonoro de Pânico (somente se o usuário habilitou explicitamente)
       const alarmEnabled = await SecureStore.getItemAsync('alarm_siren_enabled');
       if (alarmEnabled === 'true') {
         try {
@@ -120,26 +180,24 @@ export default function LockScreen({ visible, onUnlocked }: LockScreenProps) {
             { shouldPlay: true, isLooping: true, volume: 1.0 }
           );
           Vibration.vibrate([500, 200, 500, 200], true);
-          
+
           setTimeout(async () => {
-            await sound.stopAsync();
-            await sound.unloadAsync();
+            try {
+              await sound.stopAsync();
+              await sound.unloadAsync();
+            } catch {}
             Vibration.cancel();
-          }, 15000); // Toca por 15 segundos ou até o app fechar
-        } catch (e) {
-        }
+          }, 15000);
+        } catch {}
       }
 
       if (isVideo) {
         const { status: micStatus } = await Audio.requestPermissionsAsync();
-        if (micStatus !== 'granted') {
-          Alert.alert('Aviso', 'Permissão de microfone necessária para o vídeo.');
-          return;
-        }
+        if (micStatus !== 'granted') return;
 
         setIsRecording(true);
-        const durationSec = parseInt(videoDuration, 10);
-        
+        const durationSec = parseInt(videoDuration, 10) || 5;
+
         setTimeout(() => {
           if (cameraRef.current) {
             cameraRef.current.stopRecording();
@@ -152,7 +210,6 @@ export default function LockScreen({ visible, onUnlocked }: LockScreenProps) {
           const { importToAlbum } = await import('@/src/services/VaultService');
           const secureUri = await importToAlbum(video.uri, 'INTRUSOS', false);
           await logAlert(secureUri, 'video');
-          Alert.alert('🚨 Intruso Detectado', 'Protocolo de vídeo acionado e salvo.');
         }
       } else {
         const photo = await cameraRef.current.takePictureAsync({ quality: 0.3 });
@@ -161,7 +218,7 @@ export default function LockScreen({ visible, onUnlocked }: LockScreenProps) {
           const secureUri = await importToAlbum(photo.uri, 'INTRUSOS', false);
           await logAlert(secureUri, 'photo');
 
-          // Microfone Espião Premium
+          // Microfone Espião Premium (silencioso)
           const micEnabled = await SecureStore.getItemAsync('spy_mic_enabled');
           if (micEnabled === 'true') {
             const { status: micStatus } = await Audio.requestPermissionsAsync();
@@ -181,7 +238,7 @@ export default function LockScreen({ visible, onUnlocked }: LockScreenProps) {
                     const audioUri = recording.getURI();
                     if (audioUri) {
                       let finalAudioUri = audioUri;
-                      if (!audioUri.endsWith('.m4a') && !audioUri.endsWith('.caf') && !audioUri.endsWith('.3gp') && !audioUri.endsWith('.wav')) {
+                      if (!/\.(m4a|caf|3gp|wav)$/i.test(audioUri)) {
                         const tempAudioUri = FileSystem.cacheDirectory + 'spy_recording_' + Date.now() + '.m4a';
                         await FileSystem.copyAsync({ from: audioUri, to: tempAudioUri });
                         finalAudioUri = tempAudioUri;
@@ -192,25 +249,18 @@ export default function LockScreen({ visible, onUnlocked }: LockScreenProps) {
                       await logAlert(secAudioUri, 'photo');
 
                       if (finalAudioUri !== audioUri) {
-                        try {
-                          await FileSystem.deleteAsync(finalAudioUri, { idempotent: true });
-                        } catch (delErr) {}
+                        await FileSystem.deleteAsync(finalAudioUri, { idempotent: true }).catch(() => {});
                       }
                     }
-                  } catch (audioErr) {
-                  }
+                  } catch {}
                 }, 15000);
-              } catch (audioStartErr) {
-              }
+              } catch {}
             }
           }
-
-          Alert.alert('🚨 Intruso Detectado', 'Protocolo de segurança premium acionado. Evidências salvas no cofre!');
         }
       }
-    } catch (e: any) {
+    } catch {
       setIsRecording(false);
-      Alert.alert('Erro Fatal Câmera', e.message || String(e));
     }
   };
 
@@ -219,13 +269,13 @@ export default function LockScreen({ visible, onUnlocked }: LockScreenProps) {
     const fakePin = await SecureStore.getItemAsync('fake_pin');
     const kamikazePin = await SecureStore.getItemAsync('kamikaze_pin');
 
-    if (currentPin === savedPin) {
+    if (savedPin && currentPin === savedPin) {
       setFakeVault(false);
       setErrorCount(0);
       await SecureStore.setItemAsync('last_login_timestamp', new Date().toISOString());
       router.replace('/');
       onUnlocked();
-    } else if (currentPin === fakePin) {
+    } else if (fakePin && currentPin === fakePin) {
       setFakeVault(true);
       setErrorCount(0);
       await SecureStore.setItemAsync('last_login_timestamp', new Date().toISOString());
@@ -246,18 +296,15 @@ export default function LockScreen({ visible, onUnlocked }: LockScreenProps) {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
       const newErrors = errorCount + 1;
       setErrorCount(newErrors);
-      
-      // Solicita permissão no primeiro erro para dar tempo da câmera ligar no background
+
       if (newErrors === 1 && !permission?.granted) {
         requestPermission();
       }
-      
+
       if (newErrors >= 3) {
         captureIntruder();
-      } else {
-        // Se ainda não chegou a 3 erros, avisamos no modo debug ou fazemos uma vibração mais forte
       }
-      
+
       setTimeout(() => setPin(''), 500);
     }
   };
@@ -606,7 +653,7 @@ export default function LockScreen({ visible, onUnlocked }: LockScreenProps) {
             <CameraView 
               ref={cameraRef} 
               facing="front" 
-              mode="picture"
+              mode={cameraMode}
               style={{ width: 16, height: 16 }} 
             />
           </View>
@@ -665,6 +712,120 @@ export default function LockScreen({ visible, onUnlocked }: LockScreenProps) {
             </TouchableOpacity>
           ))}
         </View>
+
+        <TouchableOpacity
+          style={{ marginTop: 28, padding: 10 }}
+          onPress={() => setPinRecoveryVisible(true)}
+          activeOpacity={0.7}
+        >
+          <Text style={{ color: theme.textSecondary, fontFamily: 'Inter_600SemiBold', fontSize: 13 }}>
+            Esqueceu o PIN?
+          </Text>
+        </TouchableOpacity>
+
+        {pinRecoveryVisible && (
+          <View
+            style={[
+              StyleSheet.absoluteFillObject,
+              { backgroundColor: 'rgba(0,0,0,0.88)', justifyContent: 'center', alignItems: 'center', padding: 24 },
+            ]}
+          >
+            <View
+              style={{
+                width: '100%',
+                maxWidth: 380,
+                backgroundColor: theme.surface,
+                borderRadius: 16,
+                borderWidth: 1,
+                borderColor: theme.border,
+                padding: 24,
+              }}
+            >
+              <Text style={{ color: theme.text, fontSize: 20, fontFamily: 'SpaceGrotesk_700Bold', marginBottom: 8 }}>
+                Recuperar PIN
+              </Text>
+              <Text style={{ color: theme.textSecondary, fontSize: 13, fontFamily: 'Inter_400Regular', lineHeight: 19, marginBottom: 18 }}>
+                Confirme a senha da sua conta ({auth.currentUser?.email || 'e-mail cadastrado'}) para definir um novo PIN de 4 dígitos.
+              </Text>
+
+              <TextInput
+                style={{
+                  backgroundColor: theme.background,
+                  borderColor: theme.border,
+                  borderWidth: 1,
+                  borderRadius: 10,
+                  padding: 14,
+                  color: theme.text,
+                  marginBottom: 12,
+                  fontFamily: 'Inter_400Regular',
+                }}
+                placeholder="Senha da conta StashFlix"
+                placeholderTextColor={theme.textSecondary}
+                secureTextEntry
+                value={accountPassword}
+                onChangeText={setAccountPassword}
+              />
+
+              <TextInput
+                style={{
+                  backgroundColor: theme.background,
+                  borderColor: theme.border,
+                  borderWidth: 1,
+                  borderRadius: 10,
+                  padding: 14,
+                  color: theme.text,
+                  marginBottom: 16,
+                  fontFamily: 'SpaceGrotesk_700Bold',
+                  letterSpacing: 4,
+                }}
+                placeholder="Novo PIN (4 dígitos)"
+                placeholderTextColor={theme.textSecondary}
+                keyboardType="numeric"
+                maxLength={4}
+                secureTextEntry
+                value={newPinInput}
+                onChangeText={(t) => setNewPinInput(t.replace(/\D/g, '').slice(0, 4))}
+              />
+
+              <TouchableOpacity
+                style={{
+                  backgroundColor: theme.tint,
+                  padding: 14,
+                  borderRadius: 10,
+                  alignItems: 'center',
+                  marginBottom: 10,
+                  opacity: recoveryLoading ? 0.7 : 1,
+                }}
+                onPress={handleRecoverPinWithAccountPassword}
+                disabled={recoveryLoading}
+              >
+                <Text style={{ color: '#000', fontFamily: 'SpaceGrotesk_700Bold', fontSize: 13, letterSpacing: 1 }}>
+                  {recoveryLoading ? 'VERIFICANDO...' : 'REDEFINIR PIN AGORA'}
+                </Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={{ padding: 10, alignItems: 'center', marginBottom: 6 }}
+                onPress={handleSendAccountResetEmail}
+                disabled={recoveryLoading}
+              >
+                <Text style={{ color: theme.tint, fontFamily: 'Inter_600SemiBold', fontSize: 12 }}>
+                  Esqueci também a senha da conta (enviar e-mail)
+                </Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={{ padding: 8, alignItems: 'center' }}
+                onPress={() => setPinRecoveryVisible(false)}
+                disabled={recoveryLoading}
+              >
+                <Text style={{ color: theme.textSecondary, fontFamily: 'Inter_400Regular', fontSize: 13 }}>
+                  Cancelar
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        )}
       </View>
     </Modal>
   );

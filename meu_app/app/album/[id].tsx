@@ -3,10 +3,19 @@ import { View, Text, StyleSheet, TouchableOpacity, FlatList, Image, Alert, TextI
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as ImagePicker from 'expo-image-picker';
 import Animated, { useSharedValue, useAnimatedStyle, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
-import { importToAlbum, getAlbumFiles, isFilePasswordProtected, verifyFilePassword, decryptFile, encryptFileWithPassword } from '@/src/services/VaultService';
+import {
+  importToAlbum,
+  getAlbumFiles,
+  isFilePasswordProtected,
+  verifyFilePassword,
+  decryptFile,
+  encryptFileWithPassword,
+  isAlbumPasswordProtected,
+  verifyAlbumPassword,
+  uploadFileToCloud,
+} from '@/src/services/VaultService';
 import * as Sharing from 'expo-sharing';
-import { Colors } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
+import { useAppContext } from '@/src/contexts/AppContext';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import * as SecureStore from 'expo-secure-store';
 import * as FileSystem from 'expo-file-system/legacy';
@@ -38,7 +47,7 @@ const SecureThumbnail = React.memo(function SecureThumbnail({ file }: { file: an
           const base64 = content.split('').reverse().join('');
           if (isMounted) setImgUri(`data:image/jpeg;base64,${base64}`);
         }
-      } catch (e) {}
+      } catch {}
     };
     loadThumb();
     return () => { isMounted = false; };
@@ -91,13 +100,12 @@ export default function AlbumScreen() {
   const isDecoy = decoy === 'true';
   const router = useRouter();
 
-  const colorScheme = useColorScheme() ?? 'dark';
-  const theme = Colors[colorScheme];
+  const { activePalette: theme } = useAppContext();
   
   const [files, setFiles] = useState<any[]>([]);
   const [isLocked, setIsLocked] = useState(false);
   const [albumPin, setAlbumPin] = useState('');
-  const [albumPwd, setAlbumPwd] = useState<string | null>(null);
+  const [albumUnlocked, setAlbumUnlocked] = useState(false);
 
   // Custom Prompt States for Move
   const [moveModalVisible, setMoveModalVisible] = useState(false);
@@ -140,8 +148,8 @@ export default function AlbumScreen() {
   }));
 
   const loadFiles = async () => {
-    const pwd = await SecureStore.getItemAsync(`pwd_false_${albumName}`);
-    if (pwd && !albumPwd) {
+    const protectedAlbum = await isAlbumPasswordProtected(albumName);
+    if (protectedAlbum && !albumUnlocked) {
       setIsLocked(true);
       return;
     }
@@ -152,15 +160,15 @@ export default function AlbumScreen() {
 
   useEffect(() => {
     loadFiles();
-  }, [albumName, isDecoy, albumPwd]);
+  }, [albumName, isDecoy, albumUnlocked]);
 
   const handleUnlock = async () => {
-    const pwd = await SecureStore.getItemAsync(`pwd_false_${albumName}`);
-    if (albumPin === pwd) {
-      setAlbumPwd(pwd);
+    const valid = await verifyAlbumPassword(albumName, albumPin);
+    if (valid) {
+      setAlbumUnlocked(true);
       setIsLocked(false);
     } else {
-      Alert.alert("Erro", "Senha incorreta");
+      Alert.alert("Erro", "Senha incorreta.");
       setAlbumPin('');
     }
   };
@@ -339,11 +347,27 @@ export default function AlbumScreen() {
   };
 
   const handleFileLongPress = useCallback((uri: string) => {
+    const fileName = uri.split('/').pop() || 'file';
     Alert.alert(
       "Opções do Arquivo",
-      "O que deseja fazer com esta foto/vídeo?",
+      "O que deseja fazer com esta mídia?",
       [
         { text: "Cancelar", style: "cancel" },
+        ...(!isDecoy
+          ? [
+              {
+                text: "Enviar para a Nuvem",
+                onPress: async () => {
+                  const ok = await uploadFileToCloud(uri, fileName, albumName, false);
+                  if (ok) {
+                    Alert.alert("Backup Concluído", "Arquivo salvo na nuvem da sua conta.");
+                  } else {
+                    Alert.alert("Falha no Backup", "Não foi possível enviar o arquivo para a nuvem.");
+                  }
+                },
+              },
+            ]
+          : []),
         {
           text: "Exportar para Galeria",
           onPress: async () => {
@@ -352,6 +376,8 @@ export default function AlbumScreen() {
              if (success) {
                Alert.alert("Sucesso", "Arquivo exportado para a sua galeria nativa.");
                loadFiles();
+             } else {
+               Alert.alert("Erro", "Não foi possível exportar este arquivo.");
              }
           }
         },
