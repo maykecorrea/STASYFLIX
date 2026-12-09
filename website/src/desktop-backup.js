@@ -314,6 +314,9 @@ export function initDesktopBackupPortal() {
 
   openForgotBtn?.addEventListener('click', () => {
     if (forgotPanel) {
+      if (loginForm) loginForm.hidden = true;
+      if (registerForm) registerForm.hidden = true;
+      if (authMessage) authMessage.hidden = true;
       forgotPanel.hidden = false;
       if (forgotEmailInput && emailInput?.value) {
         forgotEmailInput.value = emailInput.value.trim();
@@ -324,6 +327,7 @@ export function initDesktopBackupPortal() {
 
   cancelForgotBtn?.addEventListener('click', () => {
     if (forgotPanel) forgotPanel.hidden = true;
+    switchAuthTab('login');
   });
 
   sendResetBtn?.addEventListener('click', async () => {
@@ -337,11 +341,11 @@ export function initDesktopBackupPortal() {
     sendResetBtn.textContent = 'Enviando...';
     try {
       await sendPasswordResetEmail(auth, email);
+      switchAuthTab('login');
       showAuthFeedback(
         `Link de recuperação enviado para ${email}. Verifique sua caixa de entrada e a pasta de spam.`,
         false
       );
-      if (forgotPanel) forgotPanel.hidden = true;
     } catch (err) {
       showAuthFeedback(getFriendlyAuthError(err), true);
     } finally {
@@ -442,6 +446,8 @@ export function initDesktopBackupPortal() {
     if (mode !== 'confirm') firstSetupPin = '';
     showPinFeedback('');
     if (forgotPinPanel) forgotPinPanel.hidden = true;
+    if (pinKeypad) pinKeypad.hidden = false;
+    if (pinDotsContainer) pinDotsContainer.hidden = false;
     if (pinUserEmailEl && currentUser) {
       pinUserEmailEl.textContent = currentUser.email || currentUser.uid;
     }
@@ -576,6 +582,9 @@ export function initDesktopBackupPortal() {
   // Recuperar PIN na Web (igual ao celular: reautentica com senha da conta ou envia e-mail)
   openForgotPinBtn?.addEventListener('click', () => {
     if (forgotPinPanel) {
+      if (pinKeypad) pinKeypad.hidden = true;
+      if (pinDotsContainer) pinDotsContainer.hidden = true;
+      if (openForgotPinBtn) openForgotPinBtn.hidden = true;
       forgotPinPanel.hidden = false;
       if (recoverPinAccountPwd) recoverPinAccountPwd.value = '';
       if (recoverPinNewPin) recoverPinNewPin.value = '';
@@ -585,6 +594,9 @@ export function initDesktopBackupPortal() {
 
   cancelRecoverPinBtn?.addEventListener('click', () => {
     if (forgotPinPanel) forgotPinPanel.hidden = true;
+    if (pinKeypad) pinKeypad.hidden = false;
+    if (pinDotsContainer) pinDotsContainer.hidden = false;
+    if (openForgotPinBtn) openForgotPinBtn.hidden = false;
   });
 
   confirmRecoverPinBtn?.addEventListener('click', async () => {
