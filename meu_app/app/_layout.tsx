@@ -2,9 +2,8 @@ import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native
 import { Stack, useRouter, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import React, { useState, useEffect, useRef } from 'react';
-import { AppState, AppStateStatus, BackHandler, Alert, Platform } from 'react-native';
+import { AppState, AppStateStatus, BackHandler, Alert } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
-import Purchases from 'react-native-purchases';
 import { useFonts, SpaceGrotesk_700Bold, SpaceGrotesk_400Regular } from '@expo-google-fonts/space-grotesk';
 import { Inter_400Regular, Inter_600SemiBold } from '@expo-google-fonts/inter';
 import * as SplashScreen from 'expo-splash-screen';
@@ -104,15 +103,10 @@ export default function RootLayout() {
         registerDevice();
       });
 
-      // Inicialização RevenueCat apenas quando a API key estiver configurada via ambiente
+      // Inicialização oficial do RevenueCat (Android / iOS)
       try {
-        const rcApiKey = process.env.EXPO_PUBLIC_RC_API_KEY?.trim();
-        if (rcApiKey && rcApiKey.length > 10) {
-          Purchases.setLogLevel(Purchases.LOG_LEVEL.WARN);
-          if (Platform.OS === 'ios' || Platform.OS === 'android') {
-            Purchases.configure({ apiKey: rcApiKey });
-          }
-        }
+        const { initRevenueCat } = await import('@/src/services/RevenueCatService');
+        initRevenueCat(auth.currentUser?.uid);
       } catch (e) {
         console.warn('RevenueCat init error', e);
       }

@@ -137,7 +137,11 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
     };
     loadSettings();
 
+    let unsubscribeRC = () => {};
     const unsubscribeAuth = onAuthStateChanged(auth, async (user) => {
+      unsubscribeRC();
+      unsubscribeRC = () => {};
+
       if (user) {
         try {
           const { loadSettingsFromCloud, syncSettingsToCloud } = await import('@/src/services/FirebaseDB');
@@ -148,18 +152,43 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
             if (prefs.disguise_mode) setDisguiseModeState(prefs.disguise_mode);
             if (prefs.user_plan) setUserPlanState(prefs.user_plan);
           }
+
+          // Vincula conta Firebase ao RevenueCat e verifica assinatura PRO ativa na Google Play / App Store
+          const { syncRevenueCatUser, subscribeCustomerInfoUpdates } = await import(
+            '@/src/services/RevenueCatService'
+          );
+          const isProActive = await syncRevenueCatUser(user.uid);
+          if (isProActive) {
+            setUserPlanState('PRO');
+            await SecureStore.setItemAsync('user_plan', 'PRO');
+            syncSettingsToCloud().catch(() => {});
+          }
+
+          unsubscribeRC = subscribeCustomerInfoUpdates(async (activePro) => {
+            if (activePro) {
+              setUserPlanState('PRO');
+              await SecureStore.setItemAsync('user_plan', 'PRO');
+              syncSettingsToCloud().catch(() => {});
+            }
+          });
+
           // Garante que o hash do PIN local fique sincronizado na nuvem para uso imediato no Portal Web
           const localPin = await SecureStore.getItemAsync('user_pin');
           if (localPin) {
             syncSettingsToCloud().catch(() => {});
           }
         } catch (e) {
-          console.warn("Erro ao carregar dados do usuário no AppContext", e);
+          console.warn('Erro ao carregar dados do usuário no AppContext', e);
         }
+      } else {
+        import('@/src/services/RevenueCatService')
+          .then(({ syncRevenueCatUser }) => syncRevenueCatUser(null))
+          .catch(() => {});
       }
     });
 
     return () => {
+      unsubscribeRC();
       unsubscribeAuth();
     };
   }, []);
