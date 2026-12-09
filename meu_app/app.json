@@ -2,7 +2,7 @@
   "expo": {
     "name": "StashFlix",
     "slug": "stashflix7",
-    "version": "1.0.3",
+    "version": "1.0.4",
     "orientation": "portrait",
     "icon": "./assets/images/app-icon.jpg",
     "scheme": "ksafevault",
@@ -11,11 +11,11 @@
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.ksafe.vault",
-      "buildNumber": "1.0.3"
+      "buildNumber": "1.0.4"
     },
     "android": {
       "package": "com.ksafe.vault",
-      "versionCode": 4,
+      "versionCode": 57,
       "permissions": [
         "android.permission.READ_MEDIA_AUDIO",
         "android.permission.READ_MEDIA_IMAGES",
