@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "StashFlix",
-    "slug": "stashflix7",
+    "slug": "stashflix",
     "version": "1.0.4",
     "orientation": "portrait",
     "icon": "./assets/images/app-icon.jpg",
@@ -85,7 +85,7 @@
     "extra": {
       "router": {},
       "eas": {
-        "projectId": "187594e1-58b2-49ba-b301-175f3b10a928"
+        "projectId": "d1992b1a-2986-45ca-bf1f-527e0167454f"
       }
     },
     "owner": "maykecorreas-organization"
