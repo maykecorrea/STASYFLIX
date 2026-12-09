@@ -24,6 +24,10 @@
   box-sizing: border-box;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 html {
   scroll-behavior: smooth;
 }
@@ -448,6 +452,33 @@ nav a.nav-highlight:hover {
   grid-template-columns: 1.05fr 1fr;
   gap: 2.5rem;
   align-items: center;
+}
+
+.portal-shield-wrap {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 1.4rem;
+  position: relative;
+}
+
+.portal-shield-art {
+  width: 100%;
+  max-width: 380px;
+  height: auto;
+  display: block;
+  border-radius: 18px;
+  mix-blend-mode: lighten;
+  filter: drop-shadow(0 14px 32px rgba(255, 0, 51, 0.22));
+  mask-image: radial-gradient(ellipse 88% 88% at 50% 50%, #000 68%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 88% 88% at 50% 50%, #000 68%, transparent 100%);
+  animation: shieldFloat 5.5s ease-in-out infinite;
+}
+
+@keyframes shieldFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-7px); }
 }
 
 .auth-badge {
