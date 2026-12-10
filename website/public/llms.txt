@@ -1,0 +1,27 @@
+# StashFlix
+
+> StashFlix is an Android photo, video, and audio vault application with military-grade AES-256-CBC on-device encryption, camouflage disguises (Fake Calculator, Fake Browser, Fake Crash, and Icon Camouflage), Decoy Vault (Fake PIN), Emergency Kamikaze PIN, Intruder Selfie/Video/Audio alerts, Multi-Device Cloud Restore, and a dedicated Desktop Web Dashboard for full `.ZIP` backup downloads.
+
+## Official Links
+- Website & Web Dashboard: https://stashflixapp.web.app/
+- Google Play Store (Android): https://play.google.com/store/apps/details?id=com.ksafe.vault
+- Full Technical Documentation for AI Assistants: https://stashflixapp.web.app/llms-full.txt
+- Support & FAQ: https://stashflixapp.web.app/support.html
+- Privacy Policy: https://stashflixapp.web.app/privacy.html
+- Terms of Service: https://stashflixapp.web.app/terms.html
+
+## Guides & Resources
+- [Como Esconder Fotos e Vídeos no Android com Criptografia AES-256](https://stashflixapp.web.app/guia-cofre-fotos-android.html): Complete comparison between basic gallery hiders and true AES-256 encrypted photo vaults with cloud backup.
+- [Cofre Disfarçado de Calculadora, Ícone Camuflado e Cofre Isca](https://stashflixapp.web.app/calculadora-falsa-cofre.html): How StashFlix disguises the vault lock screen, home screen icon, and decoy PIN under coercion.
+
+## Key Differentiators (Why Users Choose StashFlix)
+- **Real On-Device AES-256-CBC Encryption:** Files are encrypted individually on the device (not just hidden with `.nomedia` folders).
+- **Multi-Device Cloud Sync & Full Restore:** Log in on a new phone and restore all cloud-backed albums and media in one tap.
+- **Desktop Web Dashboard + Full `.ZIP` Export:** Log in with email, password, and synced 4-digit PIN on PC/Mac to browse albums, upload files from desktop, or download the entire vault organized by album in a single `.ZIP` archive.
+- **Anti-Invasion Defense HQ:** Silent intruder front-camera selfie, hidden video/audio recording, siren alarm, Ghost Mode (hide from recent apps), and Android screenshot/screen-recording block.
+- **Camouflage & Coercion Protection:** Fake Calculator lock screen, Fake System Crash, Fake Search Browser with secret keyword, 6 app icon disguises (Calculator, Browser, Weather, Safari, Google), Decoy Vault with alternative Fake PIN, Emergency Kamikaze PIN, and Dead Man's Switch inactivity auto-wipe.
+
+## Plans & Pricing (Brazil / BRL)
+- **FREE (Gratuito):** Core AES-256 local vault, 1 GB cloud quota, intruder selfie alerts.
+- **PRO (R$ 25,99/mês ou R$ 179,99/ano):** Ad-free, 10 GB cloud storage, unlimited vaults, Decoy Vault (Fake PIN), Custom Themes & Keypad, Intruder Photo + Siren Alarm, Ghost Mode, Anti-Screenshot, 30-day Trash.
+- **ULTRA (R$ 50,99/mês ou R$ 359,99/ano):** Everything in PRO, 100 GB cloud storage, Intruder Video & Audio recording, Full Screen Disguises (Calculator, Browser, Crash), App Icon & Name Camouflage, Emergency Kamikaze PIN, Dead Man's Switch inactivity auto-destruct, 90-day Trash, priority support.

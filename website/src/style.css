@@ -1410,3 +1410,361 @@ footer {
   color: var(--text-secondary);
   font-size: 0.92rem;
 }
+
+
+/* ============================================================
+   SEO / GEO SECTIONS: PLAY STORE CTA, PRICING, COMPARISON, FAQ & GUIDES
+   ============================================================ */
+
+.play-store-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 0.95rem 1.7rem;
+  border-radius: 12px;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 0.88rem;
+  letter-spacing: 0.08em;
+  background: #ffffff;
+  color: #050508;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 10px 28px rgba(255, 255, 255, 0.14);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.play-store-button:hover {
+  color: #050508;
+  background: #eef2ff;
+  transform: translateY(-2px);
+  box-shadow: 0 14px 34px rgba(255, 255, 255, 0.22);
+}
+
+/* Pricing Grid */
+.pricing-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.5rem;
+  max-width: 1120px;
+  margin: 0 auto;
+}
+
+.pricing-card {
+  background: var(--surface-color);
+  border: 1px solid var(--border-color);
+  border-radius: 20px;
+  padding: 2rem 1.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.pricing-card:hover {
+  transform: translateY(-4px);
+}
+
+.pricing-card.featured-pro {
+  border-color: rgba(255, 0, 51, 0.55);
+  background: linear-gradient(180deg, rgba(255, 0, 51, 0.08), var(--surface-color) 55%);
+  box-shadow: 0 14px 40px rgba(255, 0, 51, 0.12);
+}
+
+.pricing-card.featured-ultra {
+  border-color: rgba(0, 245, 160, 0.45);
+  background: linear-gradient(180deg, rgba(0, 245, 160, 0.07), var(--surface-color) 55%);
+  box-shadow: 0 14px 40px rgba(0, 245, 160, 0.08);
+}
+
+.pricing-badge {
+  display: inline-block;
+  align-self: flex-start;
+  padding: 0.28rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-secondary);
+}
+
+.pricing-badge.pro {
+  background: rgba(255, 0, 51, 0.18);
+  color: #ff6b86;
+}
+
+.pricing-badge.ultra {
+  background: rgba(0, 245, 160, 0.15);
+  color: #00f5a0;
+}
+
+.pricing-card h3 {
+  font-size: 1.45rem;
+}
+
+.pricing-price {
+  font-family: var(--font-heading);
+  font-size: 2.15rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.pricing-price span {
+  font-size: 0.92rem;
+  font-weight: 400;
+  color: var(--text-secondary);
+}
+
+.pricing-quota {
+  font-size: 0.86rem;
+  color: var(--text-secondary);
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.pricing-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin: 0.4rem 0 1.2rem;
+  flex: 1;
+}
+
+.pricing-list li {
+  font-size: 0.9rem;
+  color: #d0d5dd;
+  padding-left: 1.35rem;
+  position: relative;
+}
+
+.pricing-list li::before {
+  content: '✓';
+  position: absolute;
+  left: 0;
+  color: var(--success);
+  font-weight: 700;
+}
+
+.ultra-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.9rem 1.4rem;
+  border-radius: 12px;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 0.88rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: #00f5a0;
+  color: #04120c;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.ultra-button:hover {
+  color: #04120c;
+  opacity: 0.92;
+  transform: translateY(-2px);
+}
+
+/* Comparison Table */
+.comparison-table-wrap {
+  max-width: 980px;
+  margin: 0 auto;
+  overflow-x: auto;
+  border-radius: 18px;
+  border: 1px solid var(--border-color);
+  background: var(--surface-color);
+}
+
+.comparison-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 600px;
+}
+
+.comparison-table th,
+.comparison-table td {
+  padding: 1.05rem 1.25rem;
+  text-align: left;
+  border-bottom: 1px solid var(--border-color);
+  font-size: 0.92rem;
+}
+
+.comparison-table thead th {
+  font-family: var(--font-heading);
+  font-size: 0.82rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.comparison-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.cmp-no {
+  color: #98a2b3;
+}
+
+.cmp-yes {
+  color: #00f5a0;
+  font-weight: 600;
+}
+
+/* FAQ Accordion */
+.faq-list {
+  max-width: 860px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.faq-item {
+  background: var(--surface-color);
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  padding: 1.15rem 1.4rem;
+  transition: border-color 0.2s ease;
+}
+
+.faq-item[open] {
+  border-color: rgba(255, 0, 51, 0.45);
+}
+
+.faq-item summary {
+  cursor: pointer;
+  font-family: var(--font-heading);
+  font-size: 1.04rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.faq-item summary::-webkit-details-marker {
+  display: none;
+}
+
+.faq-item summary::after {
+  content: '+';
+  color: var(--accent-color);
+  font-size: 1.35rem;
+  line-height: 1;
+}
+
+.faq-item[open] summary::after {
+  content: '−';
+}
+
+.faq-item p {
+  margin-top: 0.85rem;
+  color: var(--text-secondary);
+  font-size: 0.94rem;
+  line-height: 1.65;
+}
+
+/* Guides Strip */
+.guides-strip {
+  max-width: 860px;
+  margin: 2.5rem auto 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.guide-link-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 1.5rem;
+  border-radius: 16px;
+  background: var(--surface-elevated);
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.guide-link-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--accent-color);
+  color: var(--text-primary);
+}
+
+.guide-link-tag {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--accent-color);
+}
+
+.guide-link-tag.cyan {
+  color: var(--cyan-accent);
+}
+
+.guide-link-card h3 {
+  font-size: 1.05rem;
+  line-height: 1.35;
+}
+
+.guide-link-card p {
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+}
+
+/* Guide Article Pages */
+.guide-article .guide-lead {
+  font-size: 1.08rem;
+  color: #d0d5dd;
+  margin-bottom: 2rem;
+}
+
+.guide-article .guide-steps {
+  padding-left: 1.3rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  margin: 1rem 0 2rem;
+}
+
+.guide-cta-box {
+  margin-top: 2.5rem;
+  padding: 2rem;
+  border-radius: 18px;
+  background: linear-gradient(135deg, rgba(255, 0, 51, 0.12), rgba(0, 216, 255, 0.08));
+  border: 1px solid rgba(255, 0, 51, 0.35);
+  text-align: center;
+}
+
+.guide-cta-box h3 {
+  font-size: 1.35rem;
+  margin-bottom: 0.5rem;
+}
+
+.guide-cta-box p {
+  color: var(--text-secondary);
+  margin-bottom: 1.4rem;
+}
+
+.guide-cta-actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+}
+
+@media (max-width: 900px) {
+  .pricing-grid {
+    grid-template-columns: 1fr;
+  }
+  .guides-strip {
+    grid-template-columns: 1fr;
+  }
+}

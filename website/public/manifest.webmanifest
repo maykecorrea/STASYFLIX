@@ -1,0 +1,30 @@
+{
+  "name": "StashFlix — Cofre Digital AES-256 & Painel Web",
+  "short_name": "StashFlix",
+  "description": "Cofre seguro de fotos, vídeos e áudios com criptografia AES-256, calculadora falsa, cofre isca, restauração multi-dispositivo e backup completo em .ZIP no PC.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#050507",
+  "theme_color": "#050507",
+  "lang": "pt-BR",
+  "icons": [
+    {
+      "src": "/logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Abrir Painel Web",
+      "short_name": "Painel",
+      "url": "/panel.html"
+    },
+    {
+      "name": "Guia Cofre de Fotos Android",
+      "short_name": "Guia Android",
+      "url": "/guia-cofre-fotos-android.html"
+    }
+  ]
+}

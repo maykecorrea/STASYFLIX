@@ -1,0 +1,50 @@
+# StashFlix — Robots & AI Search Crawler Policy
+# Website: https://stashflixapp.web.app
+# LLMs Guide: https://stashflixapp.web.app/llms.txt
+
+User-agent: *
+Allow: /
+Disallow: /panel.html
+
+# Explicitly welcome major search & AI answer engines
+User-agent: Googlebot
+Allow: /
+Disallow: /panel.html
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /panel.html
+
+User-agent: Bingbot
+Allow: /
+Disallow: /panel.html
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /panel.html
+
+User-agent: GPTBot
+Allow: /
+Disallow: /panel.html
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /panel.html
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /panel.html
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /panel.html
+
+User-agent: Claude-SearchBot
+Allow: /
+Disallow: /panel.html
+
+User-agent: Applebot
+Allow: /
+Disallow: /panel.html
+
+Sitemap: https://stashflixapp.web.app/sitemap.xml

@@ -10,6 +10,8 @@ export default defineConfig({
         privacy: resolve(__dirname, 'privacy.html'),
         terms: resolve(__dirname, 'terms.html'),
         support: resolve(__dirname, 'support.html'),
+        guiaCofreAndroid: resolve(__dirname, 'guia-cofre-fotos-android.html'),
+        calculadoraFalsa: resolve(__dirname, 'calculadora-falsa-cofre.html'),
       },
     },
   },
