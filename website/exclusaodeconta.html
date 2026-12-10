@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/png" href="/logo.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#050508" />
+    <link rel="canonical" href="https://stashflix.app/exclusaodeconta.html" />
+    <link rel="stylesheet" href="/src/style.css" />
+    <title>Exclusão de Conta e Dados | StashFlix</title>
+    <meta
+      name="description"
+      content="Solicite a exclusão permanente da sua conta StashFlix ou apenas dos seus dados armazenados em nuvem diretamente pela web ou pelo aplicativo Android."
+    />
+    <meta property="og:title" content="Exclusão de Conta e Dados | StashFlix" />
+    <meta property="og:url" content="https://stashflix.app/exclusaodeconta.html" />
+    <meta property="og:image" content="https://stashflix.app/og-cover.png" />
+  </head>
+  <body>
+    <header class="site-header">
+      <a href="/index.html" class="logo-container">
+        <img src="/logo.png" alt="Logo StashFlix" width="38" height="38" class="logo-img" />
+        <span class="logo-text">STASH<span>FLIX</span></span>
+      </a>
+      <nav>
+        <a href="/index.html">Início</a>
+        <a href="/panel.html" class="nav-highlight">Painel Web</a>
+        <a href="/privacy.html">Privacidade</a>
+        <a href="/terms.html">Termos</a>
+        <a href="/support.html">Suporte</a>
+      </nav>
+    </header>
+
+    <main class="legal-container">
+      <span class="section-tag">SEGURANÇA DOS DADOS • GOOGLE PLAY</span>
+      <h1>Exclusão de Conta e Dados — StashFlix</h1>
+      <p>
+        Esta página oficial do aplicativo <strong>StashFlix</strong> (pacote Android <code>com.ksafe.vault</code>,
+        desenvolvido por <strong>StashFlix / Mayke Correa</strong>) permite que você exclua permanentemente sua conta
+        ou remova apenas os dados sincronizados na nuvem, sem precisar reinstalar o aplicativo.
+      </p>
+
+      <h2>1. Exclusão Direta pela Web (Imediata)</h2>
+      <p>
+        Entre com o e-mail e a senha da sua conta StashFlix abaixo e escolha se deseja
+        <strong>apagar apenas os arquivos e dados da nuvem</strong> (mantendo sua conta) ou
+        <strong>excluir permanentemente toda a sua conta e todos os dados associados</strong>.
+      </p>
+
+      <div class="backup-portal-card" style="padding: 1.75rem; margin: 1.5rem 0 2.25rem;">
+        <form id="delete-account-form" class="portal-form" style="max-width: 520px;">
+          <div class="field-group">
+            <label for="del-email">E-mail da conta StashFlix</label>
+            <input
+              id="del-email"
+              type="email"
+              placeholder="voce@email.com"
+              autocomplete="email"
+              required
+            />
+          </div>
+
+          <div class="field-group">
+            <label for="del-password">Senha da conta</label>
+            <input
+              id="del-password"
+              type="password"
+              placeholder="Sua senha do StashFlix"
+              autocomplete="current-password"
+              required
+            />
+          </div>
+
+          <div class="field-group">
+            <label for="del-mode">O que você deseja excluir?</label>
+            <select
+              id="del-mode"
+              style="width:100%;padding:0.85rem 1rem;border-radius:10px;border:1px solid var(--border-strong);background:var(--bg-color);color:var(--text-primary);font-size:0.95rem;"
+            >
+              <option value="data_only">Excluir apenas meus dados na nuvem (manter a conta)</option>
+              <option value="full_account">Excluir permanentemente minha conta e todos os dados</option>
+            </select>
+          </div>
+
+          <button type="submit" id="del-submit-btn" class="cta-button full-width">
+            CONFIRMAR EXCLUSÃO IMEDIATA
+          </button>
+
+          <div id="del-feedback" class="portal-feedback" hidden></div>
+        </form>
+      </div>
+
+      <h2>2. Como excluir diretamente no aplicativo Android</h2>
+      <ol style="padding-left: 1.3rem; display: flex; flex-direction: column; gap: 0.55rem; margin-bottom: 1.75rem;">
+        <li>Abra o aplicativo <strong>StashFlix</strong> no seu celular Android e desbloqueie com seu PIN.</li>
+        <li>Abra o menu lateral (<strong>☰</strong>) e toque em <strong>Conta &amp; Segurança</strong>.</li>
+        <li>Role até a seção <strong>ZONA DE PERIGO</strong>.</li>
+        <li>Toque em <strong>APAGAR TUDO E EXCLUIR CONTA</strong> e confirme.</li>
+      </ol>
+
+      <h2>3. Solicitação por E-mail (Suporte Oficial)</h2>
+      <p>
+        Caso não tenha mais acesso à senha da conta, envie um e-mail a partir do endereço cadastrado para
+        <a href="mailto:suporte@stashflix.app?subject=Solicita%C3%A7%C3%A3o%20de%20Exclus%C3%A3o%20de%20Conta%20-%20StashFlix">
+          <strong>suporte@stashflix.app</strong>
+        </a>
+        com o assunto <em>&ldquo;Exclusão de Conta / Dados StashFlix&rdquo;</em>. A remoção completa é processada em até
+        <strong>48 horas úteis</strong>.
+      </p>
+
+      <h2>4. Quais dados são excluídos e o que é retido</h2>
+      <ul>
+        <li>
+          <strong>Excluídos permanentemente (imediato):</strong> credenciais de autenticação (e-mail e UID no Firebase Auth),
+          todas as fotos, vídeos e áudios enviados ao backup em nuvem (Firebase Storage), metadados de álbuns, preferências,
+          identificador de dispositivo e hashes de PIN (Firebase Realtime Database).
+        </li>
+        <li>
+          <strong>Arquivos locais no aparelho:</strong> ao excluir pelo app ou desinstalar o StashFlix, o cofre criptografado
+          AES-256 local é apagado permanentemente do dispositivo.
+        </li>
+        <li>
+          <strong>Dados eventualmente retidos por obrigação legal/loja:</strong> o StashFlix não retém cópias de suas mídias
+          após a exclusão. Registros fiscais ou recibos de assinaturas processadas pela Google Play Store permanecem sob gestão
+          da Google conforme legislação fiscal vigente. Para cancelar cobranças recorrentes, gerencie sua assinatura em
+          <em>Google Play → Pagamentos e assinaturas</em>.
+        </li>
+      </ul>
+    </main>
+
+    <footer>
+      <div class="footer-brand">
+        <img src="/logo.png" alt="StashFlix" width="28" height="28" class="footer-logo" />
+        <span>STASHFLIX</span>
+      </div>
+      <div class="footer-links">
+        <a href="/index.html">Início</a>
+        <a href="/panel.html">Painel Web</a>
+        <a href="/privacy.html">Política de Privacidade</a>
+        <a href="/terms.html">Termos de Uso</a>
+        <a href="/support.html">Suporte</a>
+      </div>
+      <p>&copy; 2026 StashFlix. Todos os direitos reservados.</p>
+    </footer>
+
+    <script type="module" src="/src/delete-account.js"></script>
+  </body>
+</html>

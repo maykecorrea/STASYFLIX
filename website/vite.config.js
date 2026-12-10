@@ -12,6 +12,7 @@ export default defineConfig({
         support: resolve(__dirname, 'support.html'),
         guiaCofreAndroid: resolve(__dirname, 'guia-cofre-fotos-android.html'),
         calculadoraFalsa: resolve(__dirname, 'calculadora-falsa-cofre.html'),
+        exclusaoConta: resolve(__dirname, 'exclusaodeconta.html'),
       },
     },
   },

@@ -59,3 +59,28 @@
   for = "/*.png"
   [headers.values]
     Cache-Control = "public, max-age=2592000"
+
+[[redirects]]
+  from = "/exclusaodedados.html"
+  to = "/exclusaodeconta.html"
+  status = 200
+
+[[redirects]]
+  from = "/exclusao-de-conta.html"
+  to = "/exclusaodeconta.html"
+  status = 200
+
+[[redirects]]
+  from = "/exclusao-de-dados.html"
+  to = "/exclusaodeconta.html"
+  status = 200
+
+[[redirects]]
+  from = "/delete-account.html"
+  to = "/exclusaodeconta.html"
+  status = 200
+
+[[redirects]]
+  from = "/delete-data.html"
+  to = "/exclusaodeconta.html"
+  status = 200
