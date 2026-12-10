@@ -282,7 +282,7 @@ export default function BackupCloudScreen() {
           </View>
 
           <Text style={[styles.desktopHint, { color: theme.textSecondary }]}>
-            Você também pode baixar o backup completo em .ZIP pelo computador acessando https://stashflixapp.web.app
+            Você também pode baixar o backup completo em .ZIP pelo computador acessando https://stashflix.app
           </Text>
         </View>
       </ScrollView>

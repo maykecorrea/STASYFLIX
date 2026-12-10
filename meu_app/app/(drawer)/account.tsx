@@ -426,7 +426,7 @@ export default function AccountScreen() {
               Backup Completo no Desktop
             </Text>
             <Text style={[styles.actionSub, { color: currentColors.textSecondary }]}>
-              Acesse stashflixapp.web.app no PC para gerenciar e baixar o backup em .ZIP
+              Acesse stashflix.app no PC para gerenciar e baixar o backup em .ZIP
             </Text>
           </View>
         </View>
