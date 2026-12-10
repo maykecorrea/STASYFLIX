@@ -8,7 +8,7 @@ import { View, TouchableOpacity } from 'react-native';
 import { DrawerToggleButton } from '@react-navigation/drawer';
 
 export default function DrawerLayout() {
-  const { activePalette: theme } = useAppContext();
+  const { activePalette: theme, t } = useAppContext();
 
   return (
     <Drawer
@@ -30,65 +30,72 @@ export default function DrawerLayout() {
         name="index"
         options={{
           title: 'STASHFLIX',
-          drawerLabel: 'Cofre',
+          drawerLabel: t('nav_vault'),
         }}
       />
       <Drawer.Screen
         name="anti-invasion"
         options={{
-          title: 'CENTRAL ANTI-INVASÃO',
-          drawerLabel: 'Anti-Invasão',
+          title: t('hdr_anti_invasion'),
+          drawerLabel: t('nav_protection'),
           drawerIcon: ({ color, size }) => <Ionicons name="shield-half" size={size} color={color} />
         }}
       />
       <Drawer.Screen
         name="trash"
         options={{
-          title: 'LIXEIRA',
-          drawerLabel: 'Lixeira',
+          title: t('hdr_trash'),
+          drawerLabel: t('nav_trash'),
         }}
       />
       <Drawer.Screen
         name="settings"
         options={{
-          title: 'AJUSTES',
-          drawerLabel: 'Ajustes',
+          title: t('hdr_settings'),
+          drawerLabel: t('hdr_settings'),
         }}
       />
       <Drawer.Screen
         name="appearance"
         options={{
-          title: 'APARÊNCIA',
-          drawerLabel: 'Aparência',
+          title: t('hdr_appearance'),
+          drawerLabel: t('nav_appearance'),
         }}
       />
       <Drawer.Screen
         name="account"
         options={{
-          title: 'CONTA',
-          drawerLabel: 'Conta',
+          title: t('hdr_account'),
+          drawerLabel: t('nav_account'),
         }}
       />
 
       <Drawer.Screen
         name="help"
         options={{
-          title: 'AJUDA & TUTORIAL',
-          drawerLabel: 'Ajuda',
+          title: t('hdr_help'),
+          drawerLabel: t('nav_help'),
         }}
       />
       <Drawer.Screen
         name="icon-camouflage"
         options={{
-          title: 'CAMUFLAGEM ÍCONE',
-          drawerLabel: 'Camuflagem Ícone',
+          title: t('hdr_icon_camo'),
+          drawerLabel: t('nav_icon_camo'),
         }}
       />
       <Drawer.Screen
         name="decoy"
         options={{
-          title: 'COFRE FALSO',
-          drawerLabel: 'Cofre Falso',
+          title: t('hdr_decoy'),
+          drawerLabel: t('nav_decoy'),
+        }}
+      />
+      <Drawer.Screen
+        name="language"
+        options={{
+          title: t('hdr_language'),
+          drawerLabel: t('nav_language'),
         }}
       />
     </Drawer>

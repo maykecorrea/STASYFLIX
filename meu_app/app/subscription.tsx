@@ -27,10 +27,10 @@ function formatBytes(bytes: number): string {
 export default function SubscriptionScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { userPlan } = useAppContext();
+  const { userPlan, t } = useAppContext();
 
   const [usedBytes, setUsedBytes] = useState(0);
-  const [nextBilling, setNextBilling] = useState('Sem cobranças');
+  const [nextBilling, setNextBilling] = useState<string | null>(null);
 
   const planUpper = (userPlan || 'FREE').toUpperCase();
   const isUltra = planUpper === 'ULTRA';
@@ -43,11 +43,7 @@ export default function SubscriptionScreen() {
   const memberSince = (() => {
     const raw = auth.currentUser?.metadata?.creationTime;
     const d = raw ? new Date(raw) : new Date();
-    return d.toLocaleDateString('pt-BR', {
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric',
-    });
+    return d.toLocaleDateString();
   })();
 
   useEffect(() => {
@@ -91,25 +87,19 @@ export default function SubscriptionScreen() {
         const customerInfo = await getActiveCustomerInfo();
         if (customerInfo?.latestExpirationDate) {
           const exp = new Date(customerInfo.latestExpirationDate);
-          setNextBilling(
-            exp.toLocaleDateString('pt-BR', {
-              day: '2-digit',
-              month: '2-digit',
-              year: 'numeric',
-            })
-          );
+          setNextBilling(exp.toLocaleDateString());
         }
       } catch {}
     };
     loadStats();
   }, []);
 
-  const planTitle = isUltra ? 'PLANO ULTRA' : isPro ? 'PLANO PRO' : 'PLANO FREE';
+  const planTitle = isUltra ? t('plan_ultra') : isPro ? t('plan_pro') : t('plan_free');
   const planSubtitle = isUltra
-    ? 'CONTA EXTREMA (100 GB)'
+    ? t('plan_ultra_sub')
     : isPro
-    ? 'CONTA AVANÇADA (10 GB)'
-    : 'CONTA GRATUITA (1 GB)';
+    ? t('plan_pro_sub')
+    : t('plan_free_sub');
   const planAccent = isUltra ? '#00F5A0' : isPro ? '#FFD700' : '#FFFFFF';
 
   return (
@@ -125,7 +115,7 @@ export default function SubscriptionScreen() {
         >
           <Ionicons name="arrow-back" size={24} color="#FFFFFF" />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>PAINEL DO ASSINANTE</Text>
+        <Text style={styles.headerTitle}>{t('subscriber_panel')}</Text>
       </View>
 
       <ScrollView
@@ -151,15 +141,15 @@ export default function SubscriptionScreen() {
 
           <View style={styles.planCardBody}>
             <View style={styles.metaRow}>
-              <Text style={styles.metaLabel}>Membro desde:</Text>
+              <Text style={styles.metaLabel}>{t('member_since')}</Text>
               <Text style={styles.metaValue}>{memberSince}</Text>
             </View>
             <View style={styles.metaRow}>
-              <Text style={styles.metaLabel}>Próxima Cobrança:</Text>
-              <Text style={styles.metaValue}>{nextBilling}</Text>
+              <Text style={styles.metaLabel}>{t('next_billing')}</Text>
+              <Text style={styles.metaValue}>{nextBilling || t('no_charges')}</Text>
             </View>
             <View style={styles.metaRow}>
-              <Text style={styles.metaLabel}>Método de Pagamento:</Text>
+              <Text style={styles.metaLabel}>{t('payment_method')}</Text>
               <Text style={styles.metaValue}>
                 {Platform.OS === 'ios' ? 'App Store' : 'Google Play'}
               </Text>
@@ -168,11 +158,11 @@ export default function SubscriptionScreen() {
         </View>
 
         {/* Storage Usage */}
-        <Text style={styles.sectionLabel}>CONSUMO DE DADOS</Text>
+        <Text style={styles.sectionLabel}>{t('data_usage')}</Text>
         <View style={styles.usageCard}>
           <View style={styles.usageHeader}>
             <Ionicons name="cloud-done" size={22} color="#FFD700" />
-            <Text style={styles.usageTitle}>Armazenamento em Nuvem</Text>
+            <Text style={styles.usageTitle}>{t('cloud_storage')}</Text>
           </View>
 
           <View style={styles.progressTrack}>
@@ -201,13 +191,13 @@ export default function SubscriptionScreen() {
         >
           <Ionicons name="rocket" size={20} color="#00F5A0" />
           <Text style={styles.upgradeBtnText}>
-            {isUltra ? 'GERENCIAR PLANO ULTRA' : 'FAZER UPGRADE PARA PRO / ULTRA'}
+            {isUltra ? t('manage_ultra') : t('upgrade_pro_ultra')}
           </Text>
         </TouchableOpacity>
 
         {/* Store Billing Disclaimer */}
         <Text style={styles.disclaimer}>
-          O StashFlix não gerencia cobranças diretamente. Todas as transações e cancelamentos são processados com segurança pela loja de aplicativos do seu dispositivo (Apple ou Google).
+          {t('store_disclaimer')}
         </Text>
       </ScrollView>
     </View>

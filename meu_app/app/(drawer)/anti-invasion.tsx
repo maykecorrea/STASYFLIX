@@ -24,7 +24,7 @@ import { syncSettingsToCloud } from '@/src/services/FirebaseDB';
 export default function AntiInvasionScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { activePalette: theme, userPlan } = useAppContext();
+  const { activePalette: theme, userPlan, t } = useAppContext();
 
   const isProOrUltra = userPlan === 'PRO' || userPlan === 'ULTRA' || userPlan === 'TRIAL';
   const isUltra = userPlan === 'ULTRA';
@@ -291,15 +291,15 @@ export default function AntiInvasionScreen() {
         {/* Header Dashboard */}
         <LinearGradient colors={['rgba(255, 0, 51, 0.14)', 'transparent']} style={styles.dashboardHeader}>
           <Ionicons name="shield-half" size={50} color="#99001A" style={{ marginBottom: 12 }} />
-          <Text style={[styles.title, { color: theme.text }]}>QUARTEL-GENERAL</Text>
+          <Text style={[styles.title, { color: theme.text }]}>{t('hq_title')}</Text>
           <Text style={[styles.subtitle, { color: theme.textSecondary }]}>
-            Sistemas de Defesa Ativos
+            {t('hq_sub')}
           </Text>
         </LinearGradient>
 
         {/* // ARSENAL DE DEFESA */}
         <Text style={[styles.sectionHeader, { color: theme.textSecondary }]}>
-          {'// ARSENAL DE DEFESA'}
+          {t('sec_arsenal')}
         </Text>
         <View style={[styles.sectionCard, { backgroundColor: theme.surface, borderColor: theme.border }]}>
           {/* 1. Alarme Sonoro (Sirene) */}
@@ -307,7 +307,7 @@ export default function AntiInvasionScreen() {
             <TouchableOpacity style={styles.optionLeft} onPress={handleChangeAlarmSound}>
               <View style={styles.titleRow}>
                 <Text style={[styles.optionText, { color: theme.text }]}>
-                  Alarme Sonoro (Sirene)
+                  {t('alarm_siren')}
                 </Text>
                 <View style={styles.proBadge}>
                   <Text style={styles.proText}>PRO</Text>
@@ -329,10 +329,10 @@ export default function AntiInvasionScreen() {
           <View style={styles.optionRow}>
             <View style={styles.optionLeft}>
               <Text style={[styles.optionText, { color: theme.text }]}>
-                Captura de Intruso (Foto)
+                {t('intruder_photo')}
               </Text>
               <Text style={[styles.optionDesc, { color: theme.textSecondary }]}>
-                Tira uma foto em segredo de quem errar a senha
+                {t('intruder_photo_sub')}
               </Text>
             </View>
             <Switch
@@ -350,7 +350,7 @@ export default function AntiInvasionScreen() {
             <View style={styles.optionLeft}>
               <View style={styles.titleRow}>
                 <Text style={[styles.optionText, { color: theme.text }]}>
-                  Gravação de Intruso (Vídeo)
+                  {t('intruder_video')}
                 </Text>
                 <View style={styles.ultraBadge}>
                   <Text style={styles.ultraText}>ULTRA</Text>
@@ -358,8 +358,8 @@ export default function AntiInvasionScreen() {
               </View>
               <Text style={[styles.optionDesc, { color: theme.textSecondary }]}>
                 {intruderVideoDuration === '0'
-                  ? 'Gravação desativada'
-                  : `Gravar vídeo oculto de ${intruderVideoDuration}s`}
+                  ? t('video_off')
+                  : `${intruderVideoDuration}s`}
               </Text>
             </View>
           </TouchableOpacity>
@@ -371,14 +371,14 @@ export default function AntiInvasionScreen() {
             <View style={styles.optionLeft}>
               <View style={styles.titleRow}>
                 <Text style={[styles.optionText, { color: theme.text }]}>
-                  Gravação de Intruso (Áudio)
+                  {t('intruder_audio')}
                 </Text>
                 <View style={styles.ultraBadge}>
                   <Text style={styles.ultraText}>ULTRA</Text>
                 </View>
               </View>
               <Text style={[styles.optionDesc, { color: theme.textSecondary }]}>
-                Grava o áudio do ambiente secretamente ao errarem a senha
+                {t('intruder_audio_sub')}
               </Text>
             </View>
             <Switch
@@ -396,14 +396,14 @@ export default function AntiInvasionScreen() {
             <View style={styles.optionLeft}>
               <View style={styles.titleRow}>
                 <Text style={[styles.optionText, { color: theme.text }]}>
-                  Modo Fantasma (Ocultar)
+                  {t('ghost_mode')}
                 </Text>
                 <View style={styles.proBadge}>
                   <Text style={styles.proText}>PRO</Text>
                 </View>
               </View>
               <Text style={[styles.optionDesc, { color: theme.textSecondary }]}>
-                Oculta a prévia da tela do app nos aplicativos recentes
+                {t('ghost_mode_sub')}
               </Text>
             </View>
             <Switch
@@ -420,13 +420,13 @@ export default function AntiInvasionScreen() {
           <View style={styles.optionRow}>
             <View style={styles.optionLeft}>
               <View style={styles.titleRow}>
-                <Text style={[styles.optionText, { color: theme.text }]}>Bloqueio de Prints</Text>
+                <Text style={[styles.optionText, { color: theme.text }]}>{t('block_prints')}</Text>
                 <View style={styles.proBadge}>
                   <Text style={styles.proText}>PRO</Text>
                 </View>
               </View>
               <Text style={[styles.optionDesc, { color: theme.textSecondary }]}>
-                Impede que tirem fotos ou gravem a tela do app (Android)
+                {t('block_prints_sub')}
               </Text>
             </View>
             <Switch
@@ -440,13 +440,13 @@ export default function AntiInvasionScreen() {
 
         {/* // DEAD MAN'S SWITCH */}
         <Text style={[styles.sectionHeader, { color: theme.textSecondary }]}>
-          {"// DEAD MAN'S SWITCH"}
+          {t('sec_deadman')}
         </Text>
 
         <TouchableOpacity
           style={styles.dangerCard}
           onPress={() => {
-            if (!isUltra) return requireUltra('PIN de Emergência');
+            if (!isUltra) return requireUltra(t('config_emergency_pin'));
             setKamikazeModalVisible(true);
           }}
           activeOpacity={0.8}
@@ -454,12 +454,10 @@ export default function AntiInvasionScreen() {
           <Ionicons name="skull" size={24} color="#6B7280" style={{ marginRight: 14 }} />
           <View style={{ flex: 1 }}>
             <Text style={[styles.optionText, { color: theme.text }]}>
-              {kamikazePin ? 'PIN de Emergência Ativo' : 'Configurar PIN de Emergência'}
+              {kamikazePin ? t('emergency_pin_active') : t('config_emergency_pin')}
             </Text>
             <Text style={[styles.optionDesc, { color: theme.textSecondary }]}>
-              {kamikazePin
-                ? 'PIN letal configurado. Toque para alterar.'
-                : 'Apaga o cofre real se você for forçado a abri-lo.'}
+              {t('config_emergency_pin_sub')}
             </Text>
           </View>
         </TouchableOpacity>
@@ -473,7 +471,7 @@ export default function AntiInvasionScreen() {
           <View style={{ flex: 1 }}>
             <View style={styles.titleRow}>
               <Text style={[styles.optionText, { color: theme.text }]}>
-                Tempo de Autodestruição
+                {t('auto_destruct_time')}
               </Text>
               <View style={styles.ultraBadge}>
                 <Text style={styles.ultraText}>ULTRA</Text>
@@ -481,15 +479,15 @@ export default function AntiInvasionScreen() {
             </View>
             <Text style={[styles.optionDesc, { color: theme.textSecondary }]}>
               {autoDestructDays
-                ? `Ativo: apagar após ${autoDestructDays} dias de inatividade.`
-                : 'Apaga o cofre em caso de inatividade.'}
+                ? `${autoDestructDays}d`
+                : t('auto_destruct_sub')}
             </Text>
           </View>
         </TouchableOpacity>
 
         {/* // RELATÓRIOS E EVIDÊNCIAS */}
         <Text style={[styles.sectionHeader, { color: theme.textSecondary }]}>
-          {'// RELATÓRIOS E EVIDÊNCIAS'}
+          {t('sec_reports')}
         </Text>
 
         <TouchableOpacity
@@ -500,10 +498,10 @@ export default function AntiInvasionScreen() {
           <Ionicons name="eye" size={24} color="#FF0033" style={{ marginRight: 14 }} />
           <View style={{ flex: 1 }}>
             <Text style={[styles.optionText, { color: theme.text }]}>
-              Visualizar todos os intrusos
+              {t('view_intruders')}
             </Text>
             <Text style={[styles.optionDesc, { color: theme.textSecondary }]}>
-              {alerts.length} registros de invasores detectados.
+              {alerts.length} {t('intruders_count_suffix')}
             </Text>
           </View>
           <Ionicons name="chevron-forward" size={20} color={theme.textSecondary} />

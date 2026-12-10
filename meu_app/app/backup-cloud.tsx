@@ -24,7 +24,7 @@ import {
 export default function BackupCloudScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { activePalette: theme, userPlan } = useAppContext();
+  const { activePalette: theme, userPlan, t } = useAppContext();
 
   const isPaid = userPlan === 'PRO' || userPlan === 'ULTRA' || userPlan === 'TRIAL';
 
@@ -55,11 +55,11 @@ export default function BackupCloudScreen() {
   const handleToggleSync = async (value: boolean) => {
     if (value && !isPaid) {
       Alert.alert(
-        'Recurso PRO',
-        'A Sincronização Cloud criptografada faz parte dos planos PRO e ULTRA.',
+        'PRO',
+        t('cloud_sync_sub'),
         [
-          { text: 'Cancelar', style: 'cancel' },
-          { text: 'VER PLANOS', onPress: () => router.push('/paywall') },
+          { text: t('cancel'), style: 'cancel' },
+          { text: t('view_plans'), onPress: () => router.push('/paywall') },
         ]
       );
       return;
@@ -83,22 +83,20 @@ export default function BackupCloudScreen() {
   const handleSyncNow = async () => {
     setBusy(true);
     setProgressPct(0);
-    setProgressText('Enviando arquivos criptografados...');
+    setProgressText(t('sync_now') + '...');
     try {
       const result = await syncVaultToCloud(false, (done: number, total: number, albumName: string) => {
         const pct = total > 0 ? Math.round((done / total) * 100) : 0;
         setProgressPct(pct);
-        setProgressText(`Enviando ${done} de ${total} (${albumName})...`);
+        setProgressText(`${done}/${total} (${albumName})`);
       });
       await loadState();
       Alert.alert(
-        'Backup em Nuvem Concluído',
-        `Enviados: ${result.uploaded}\nJá sincronizados: ${result.skipped}${
-          result.failed > 0 ? `\nFalhas: ${result.failed}` : ''
-        }`
+        t('backup_title'),
+        `+${result.uploaded} / ${result.skipped}${result.failed > 0 ? ` (${result.failed})` : ''}`
       );
     } catch (e: any) {
-      Alert.alert('Erro', e?.message || 'Falha ao sincronizar com a nuvem.');
+      Alert.alert('Error', e?.message || 'Cloud sync failed.');
     } finally {
       setBusy(false);
       setProgressText('');
@@ -108,39 +106,37 @@ export default function BackupCloudScreen() {
 
   const handleRestoreAll = async () => {
     if (cloudCount === 0) {
-      Alert.alert('Nuvem Vazia', 'Não há arquivos salvos na nuvem desta conta para restaurar.');
+      Alert.alert(t('files_in_cloud'), `0 ${t('file_many')}`);
       return;
     }
 
     Alert.alert(
-      'Restaurar Cofre Completo',
-      `Baixar todos os ${cloudCount} arquivos da nuvem para este aparelho?`,
+      t('download_all_cloud'),
+      `${cloudCount} ${cloudCount === 1 ? t('file_one') : t('file_many')}?`,
       [
-        { text: 'Cancelar', style: 'cancel' },
+        { text: t('cancel'), style: 'cancel' },
         {
-          text: 'BAIXAR TUDO',
+          text: t('download_all'),
           onPress: async () => {
             setBusy(true);
             setProgressPct(0);
-            setProgressText('Restaurando arquivos da nuvem...');
+            setProgressText(t('download_all') + '...');
             try {
               const res = await restoreAllFromCloud(
                 false,
                 (done: number, total: number, name: string) => {
                   const pct = total > 0 ? Math.round((done / total) * 100) : 0;
                   setProgressPct(pct);
-                  setProgressText(`Baixando ${done} de ${total}: ${name}`);
+                  setProgressText(`${done}/${total}: ${name}`);
                 }
               );
               await loadState();
               Alert.alert(
-                'Restauração Concluída',
-                `Baixados: ${res.downloaded}\nJá no aparelho: ${res.skipped}${
-                  res.failed > 0 ? `\nFalhas: ${res.failed}` : ''
-                }`
+                t('download_all_cloud'),
+                `+${res.downloaded} / ${res.skipped}${res.failed > 0 ? ` (${res.failed})` : ''}`
               );
             } catch (e: any) {
-              Alert.alert('Erro', e?.message || 'Falha ao restaurar da nuvem.');
+              Alert.alert('Error', e?.message || 'Cloud restore failed.');
             } finally {
               setBusy(false);
               setProgressText('');
@@ -159,9 +155,9 @@ export default function BackupCloudScreen() {
         <View style={styles.headerLeft}>
           <Ionicons name="cloud-done" size={32} color="#FF0033" />
           <View>
-            <Text style={[styles.headerTitle, { color: theme.text }]}>BACKUP & NUVEM</Text>
+            <Text style={[styles.headerTitle, { color: theme.text }]}>{t('backup_title')}</Text>
             <Text style={[styles.headerSubtitle, { color: theme.textSecondary }]}>
-              Sincronização e Telemetria
+              {t('backup_sub')}
             </Text>
           </View>
         </View>
@@ -187,13 +183,13 @@ export default function BackupCloudScreen() {
           <View style={styles.row}>
             <View style={{ flex: 1, paddingRight: 12 }}>
               <View style={styles.titleRow}>
-                <Text style={[styles.rowTitle, { color: theme.text }]}>Sincronização Cloud</Text>
+                <Text style={[styles.rowTitle, { color: theme.text }]}>{t('cloud_sync')}</Text>
                 <View style={styles.proBadge}>
                   <Text style={styles.proBadgeText}>PRO</Text>
                 </View>
               </View>
               <Text style={[styles.rowSub, { color: theme.textSecondary }]}>
-                Backup criptografado na Nuvem
+                {t('cloud_sync_sub')}
               </Text>
             </View>
             <Switch
@@ -209,9 +205,9 @@ export default function BackupCloudScreen() {
               <View style={[styles.divider, { backgroundColor: theme.border }]} />
               <View style={styles.row}>
                 <View style={{ flex: 1, paddingRight: 12 }}>
-                  <Text style={[styles.rowTitle, { color: theme.text }]}>Somente via Wi-Fi</Text>
+                  <Text style={[styles.rowTitle, { color: theme.text }]}>{t('wifi_only')}</Text>
                   <Text style={[styles.rowSub, { color: theme.textSecondary }]}>
-                    Economize seus dados móveis ao fazer backup
+                    {t('wifi_only_sub')}
                   </Text>
                 </View>
                 <Switch
@@ -234,10 +230,10 @@ export default function BackupCloudScreen() {
         >
           <View style={styles.cloudStatRow}>
             <Text style={[styles.cloudStatLabel, { color: theme.textSecondary }]}>
-              ARQUIVOS NA NUVEM
+              {t('files_in_cloud')}
             </Text>
             <Text style={[styles.cloudStatVal, { color: theme.text }]}>
-              {cloudCount} {cloudCount === 1 ? 'arquivo' : 'arquivos'}
+              {cloudCount} {cloudCount === 1 ? t('file_one') : t('file_many')}
             </Text>
           </View>
 
@@ -268,7 +264,7 @@ export default function BackupCloudScreen() {
               disabled={busy}
             >
               <Ionicons name="cloud-upload-outline" size={18} color="#FF0033" />
-              <Text style={[styles.actionBtnText, { color: '#FF0033' }]}>SINCRONIZAR</Text>
+              <Text style={[styles.actionBtnText, { color: '#FF0033' }]}>{t('sync_now')}</Text>
             </TouchableOpacity>
 
             <TouchableOpacity
@@ -277,12 +273,12 @@ export default function BackupCloudScreen() {
               disabled={busy}
             >
               <Ionicons name="cloud-download-outline" size={18} color="#00B8D4" />
-              <Text style={[styles.actionBtnText, { color: '#00B8D4' }]}>BAIXAR TUDO</Text>
+              <Text style={[styles.actionBtnText, { color: '#00B8D4' }]}>{t('download_all')}</Text>
             </TouchableOpacity>
           </View>
 
           <Text style={[styles.desktopHint, { color: theme.textSecondary }]}>
-            Você também pode baixar o backup completo em .ZIP pelo computador acessando https://stashflix.app
+            {t('desktop_hint')}
           </Text>
         </View>
       </ScrollView>

@@ -18,7 +18,7 @@ import { syncSettingsToCloud } from '@/src/services/FirebaseDB';
 export default function EmergencyScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { activePalette: theme, userPlan } = useAppContext();
+  const { activePalette: theme, userPlan, t } = useAppContext();
 
   const isUltra = userPlan === 'ULTRA';
 
@@ -43,30 +43,25 @@ export default function EmergencyScreen() {
     }
     syncSettingsToCloud().catch(() => {});
     Alert.alert(
-      'Dead Man Switch Atualizado',
-      days
-        ? `Autodestruição configurada para ${days} dias de inatividade.`
-        : 'Autodestruição por inatividade desativada.'
+      t('auto_destruct_time'),
+      days ? `${days}d` : 'OFF'
     );
   };
 
   const handleSaveKamikaze = async () => {
     if (kamikazePin.length !== 4) {
-      Alert.alert('Erro', 'O PIN Kamikaze deve ter exatamente 4 dígitos.');
+      Alert.alert('Error', '4 digits required.');
       return;
     }
     const userPin = await SecureStore.getItemAsync('user_pin');
     const fakePin = await SecureStore.getItemAsync('fake_pin');
     if (kamikazePin === userPin || (fakePin && kamikazePin === fakePin)) {
-      Alert.alert('PIN Inválido', 'O PIN Kamikaze deve ser diferente do PIN Principal e do PIN Falso.');
+      Alert.alert('Error', 'Must differ from main & decoy PIN.');
       return;
     }
     await SecureStore.setItemAsync('kamikaze_pin', kamikazePin);
     syncSettingsToCloud().catch(() => {});
-    Alert.alert(
-      'PIN Kamikaze Salvo',
-      'Ao digitar este PIN na tela de bloqueio, todos os arquivos reais serão apagados silenciosamente e o cofre isca será aberto.'
-    );
+    Alert.alert(t('save_emergency_pin'), t('emergency_pin_desc'));
   };
 
   return (
@@ -89,7 +84,7 @@ export default function EmergencyScreen() {
           <Ionicons name="arrow-back" size={24} color="#FF0033" />
         </TouchableOpacity>
         <Text style={[styles.headerTitle, { color: theme.text }]}>
-          Emergência (Dead Man Switch)
+          {t('emergency_title')}
         </Text>
       </View>
 
@@ -105,9 +100,9 @@ export default function EmergencyScreen() {
             ]}
           >
             <Ionicons name="warning" size={44} color="#FF1E4D" style={{ marginBottom: 14 }} />
-            <Text style={[styles.lockedTitle, { color: theme.text }]}>Recurso ULTRA</Text>
+            <Text style={[styles.lockedTitle, { color: theme.text }]}>{t('ultra_feature')}</Text>
             <Text style={[styles.lockedDesc, { color: theme.textSecondary }]}>
-              O Protocolo de Emergência permite configurar a Autodestruição por Inatividade (Dead Man Switch) e o PIN Kamikaze que destrói os dados sob ameaça.
+              {t('emergency_locked_desc')}
             </Text>
 
             <TouchableOpacity
@@ -115,7 +110,7 @@ export default function EmergencyScreen() {
               onPress={() => router.push('/paywall?tier=ultra')}
               activeOpacity={0.85}
             >
-              <Text style={styles.upgradeBtnText}>Fazer Upgrade para ULTRA</Text>
+              <Text style={styles.upgradeBtnText}>{t('upgrade_to_ultra_btn')}</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -127,18 +122,18 @@ export default function EmergencyScreen() {
           }}
         >
           <Text style={[styles.sectionLabel, { color: theme.textSecondary }]}>
-            {'// 01. AUTODESTRUIÇÃO POR INATIVIDADE'}
+            {t('auto_destruct_time')}
           </Text>
           <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
             <Text style={[styles.cardDesc, { color: theme.textSecondary }]}>
-              Se você não abrir o StashFlix dentro do prazo escolhido, o cofre real será destruído automaticamente.
+              {t('auto_destruct_sub')}
             </Text>
             <View style={styles.daysGrid}>
               {[
-                { label: 'Desativado', value: null },
-                { label: '7 Dias', value: '7' },
-                { label: '14 Dias', value: '14' },
-                { label: '30 Dias', value: '30' },
+                { label: 'OFF', value: null },
+                { label: '7d', value: '7' },
+                { label: '14d', value: '14' },
+                { label: '30d', value: '30' },
               ].map((opt) => {
                 const active = autoDestructDays === opt.value;
                 return (
@@ -169,11 +164,11 @@ export default function EmergencyScreen() {
           </View>
 
           <Text style={[styles.sectionLabel, { color: theme.textSecondary, marginTop: 24 }]}>
-            {'// 02. PIN KAMIKAZE DE COAÇÃO'}
+            {t('sec_emergency_pin')}
           </Text>
           <View style={[styles.card, { backgroundColor: theme.surface, borderColor: '#FF0033' }]}>
             <Text style={[styles.cardDesc, { color: theme.textSecondary }]}>
-              Digite um PIN de 4 dígitos para apagar permanentemente o cofre real e abrir o cofre falso sob ameaça.
+              {t('emergency_pin_desc')}
             </Text>
             <TextInput
               style={[
@@ -193,7 +188,7 @@ export default function EmergencyScreen() {
             />
             <TouchableOpacity style={styles.kamikazeBtn} onPress={handleSaveKamikaze}>
               <Ionicons name="skull-outline" size={18} color="#FF0033" />
-              <Text style={styles.kamikazeBtnText}>SALVAR PIN DE EMERGÊNCIA</Text>
+              <Text style={styles.kamikazeBtnText}>{t('save_emergency_pin')}</Text>
             </TouchableOpacity>
           </View>
         </ScrollView>

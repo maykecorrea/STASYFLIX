@@ -22,7 +22,7 @@ import {
 export default function IconCamouflageScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { activePalette: theme, userPlan, setDisguiseMode } = useAppContext();
+  const { activePalette: theme, userPlan, setDisguiseMode, t } = useAppContext();
 
   const [selectedIcon, setSelectedIcon] = useState('default');
   const [syncFacade, setSyncFacade] = useState(true);
@@ -51,11 +51,11 @@ export default function IconCamouflageScreen() {
   const handleSelectIcon = async (option: DisguiseOption) => {
     if (!option.isFree && !isUltra) {
       Alert.alert(
-        'Recurso Exclusivo ULTRA',
-        `A camuflagem de ícone e nome "${option.label}" faz parte do Plano ULTRA.`,
+        t('ultra_feature'),
+        `${option.label}`,
         [
-          { text: 'Cancelar', style: 'cancel' },
-          { text: 'VER PLANO ULTRA', onPress: () => router.push('/paywall?tier=ultra') },
+          { text: t('cancel'), style: 'cancel' },
+          { text: t('view_plans'), onPress: () => router.push('/paywall?tier=ultra') },
         ]
       );
       return;
@@ -70,12 +70,8 @@ export default function IconCamouflageScreen() {
     syncSettingsToCloud().catch(() => {});
 
     Alert.alert(
-      'Disfarce Aplicado',
-      `O perfil de camuflagem "${option.displayName}" foi ativado.${
-        syncFacade && option.syncFacade && option.syncFacade !== 'none'
-          ? ' A tela de fachada foi sincronizada automaticamente.'
-          : ''
-      }`
+      t('icon_camo_title'),
+      `${option.displayName}`
     );
   };
 
@@ -97,21 +93,21 @@ export default function IconCamouflageScreen() {
         <View style={{ flex: 1 }}>
           <View style={styles.heroTitleRow}>
             <Text style={[styles.heroTitle, { color: theme.text }]}>
-              Camuflagem de Ícone
+              {t('icon_camo_title')}
             </Text>
             <View style={styles.ultraOutlineBadge}>
               <Text style={styles.ultraOutlineText}>ULTRA</Text>
             </View>
           </View>
           <Text style={[styles.heroDesc, { color: theme.textSecondary }]}>
-            Altere o ícone e o nome exibidos na tela inicial do seu celular para discrição total (Exclusivo ULTRA).
+            {t('icon_camo_desc')}
           </Text>
         </View>
       </View>
 
       {/* Phone Home Screen Preview */}
       <Text style={[styles.sectionLabel, { color: theme.textSecondary }]}>
-        PRÉVIA NA TELA INICIAL DO CELULAR
+        {t('home_preview')}
       </Text>
       <View style={styles.phonePreviewCard}>
         <View style={styles.phoneStatusBar}>
@@ -128,14 +124,14 @@ export default function IconCamouflageScreen() {
             <View style={[styles.mockAppTile, { backgroundColor: '#22C55E' }]}>
               <Ionicons name="call" size={24} color="#FFFFFF" />
             </View>
-            <Text style={styles.phoneAppLabel}>Telefone</Text>
+            <Text style={styles.phoneAppLabel}>Phone</Text>
           </View>
 
           <View style={styles.phoneAppCol}>
             <View style={[styles.mockAppTile, { backgroundColor: '#3B82F6' }]}>
               <Ionicons name="chatbubble" size={23} color="#FFFFFF" />
             </View>
-            <Text style={styles.phoneAppLabel}>Mensagens</Text>
+            <Text style={styles.phoneAppLabel}>Messages</Text>
           </View>
 
           <View style={styles.phoneAppCol}>
@@ -152,14 +148,14 @@ export default function IconCamouflageScreen() {
             <View style={[styles.mockAppTile, { backgroundColor: '#EF4444' }]}>
               <Ionicons name="camera" size={24} color="#FFFFFF" />
             </View>
-            <Text style={styles.phoneAppLabel}>Câmera</Text>
+            <Text style={styles.phoneAppLabel}>Camera</Text>
           </View>
         </View>
 
         <View style={styles.previewNameBar}>
           <Ionicons name="sparkles" size={13} color="#FF3355" />
           <Text style={styles.previewNameLabel}>
-            Nome de apresentação:{' '}
+            {t('display_name_label')}{' '}
             <Text style={{ color: '#FFFFFF', fontFamily: 'Inter_600SemiBold' }}>
               {currentOption.displayName}
             </Text>
@@ -192,17 +188,17 @@ export default function IconCamouflageScreen() {
         </View>
         <View style={{ flex: 1 }}>
           <Text style={[styles.syncTitle, { color: theme.text }]}>
-            Sincronizar Tela de Fachada Automaticamente
+            {t('sync_facade')}
           </Text>
           <Text style={[styles.syncDesc, { color: theme.textSecondary }]}>
-            Ao escolher Calculadora ou Navegador, a tela de desbloqueio muda junto para camuflagem total.
+            {t('sync_facade_desc')}
           </Text>
         </View>
       </TouchableOpacity>
 
       {/* Disguise List */}
       <Text style={[styles.sectionLabel, { color: theme.textSecondary, marginTop: 22 }]}>
-        ESCOLHA O DISFARCE DO ÍCONE & NOME
+        {t('choose_disguise')}
       </Text>
 
       <View style={{ gap: 12 }}>
@@ -237,7 +233,7 @@ export default function IconCamouflageScreen() {
                   </Text>
                   {isActive ? (
                     <View style={styles.activeTag}>
-                      <Text style={styles.activeTagText}>ATIVO</Text>
+                      <Text style={styles.activeTagText}>{t('active')}</Text>
                     </View>
                   ) : !option.isFree ? (
                     <View style={styles.ultraOutlineBadge}>
@@ -251,7 +247,7 @@ export default function IconCamouflageScreen() {
                 </Text>
 
                 <Text style={[styles.appearsAs, { color: theme.textSecondary }]}>
-                  Aa Aparece como:{' '}
+                  Aa{' '}
                   <Text style={{ color: '#FF0033', fontFamily: 'Inter_600SemiBold' }}>
                     {option.displayName}
                   </Text>
@@ -272,7 +268,7 @@ export default function IconCamouflageScreen() {
                     { color: isActive ? '#FF0033' : theme.text },
                   ]}
                 >
-                  {isActive ? 'Ativado' : 'Usar'}
+                  {isActive ? t('activated') : t('use')}
                 </Text>
               </View>
             </TouchableOpacity>

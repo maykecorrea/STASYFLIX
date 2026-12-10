@@ -18,11 +18,12 @@ import { signInWithEmailAndPassword, sendPasswordResetEmail } from 'firebase/aut
 import { auth } from '@/src/services/FirebaseConfig';
 import { useAppContext } from '@/src/contexts/AppContext';
 import { getFriendlyFirebaseAuthError, isValidEmail } from '@/src/services/FirebaseAuthErrors';
+import { LanguageFlagButton } from '@/components/LanguagePickerModal';
 import { Ionicons } from '@expo/vector-icons';
 
 export default function LoginScreen() {
   const router = useRouter();
-  const { activePalette: currentColors, colorSchemeMode, setColorSchemeMode } = useAppContext();
+  const { activePalette: currentColors, colorSchemeMode, setColorSchemeMode, t } = useAppContext();
   const isDark = currentColors.background !== '#FFFFFF';
 
   const [email, setEmail] = useState('');
@@ -100,6 +101,10 @@ export default function LoginScreen() {
       style={[styles.container, { backgroundColor: currentColors.background }]}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
+      <View style={styles.langToggle}>
+        <LanguageFlagButton />
+      </View>
+
       <TouchableOpacity style={styles.themeToggle} onPress={toggleTheme} activeOpacity={0.7}>
         <Ionicons name={getThemeIcon()} size={24} color={currentColors.text} />
       </TouchableOpacity>
@@ -113,7 +118,7 @@ export default function LoginScreen() {
           source={isDark ? require('@/assets/images/logo-dark.png') : require('@/assets/images/logo.png')}
           style={styles.logo}
         />
-        <Text style={[styles.subtitle, { color: currentColors.tint }]}>AUTENTICAÇÃO SEGURA</Text>
+        <Text style={[styles.subtitle, { color: currentColors.tint }]}>{t('login_subtitle')}</Text>
 
         <View style={styles.inputContainer}>
           <View
@@ -125,7 +130,7 @@ export default function LoginScreen() {
             <Ionicons name="mail-outline" size={20} color={currentColors.textSecondary} style={styles.inputIcon} />
             <TextInput
               style={[styles.input, { color: currentColors.text }]}
-              placeholder="SEU E-MAIL"
+              placeholder={t('email_placeholder')}
               placeholderTextColor={currentColors.textSecondary}
               value={email}
               onChangeText={setEmail}
@@ -145,7 +150,7 @@ export default function LoginScreen() {
             <Ionicons name="lock-closed-outline" size={20} color={currentColors.textSecondary} style={styles.inputIcon} />
             <TextInput
               style={[styles.input, { color: currentColors.text }]}
-              placeholder="SENHA"
+              placeholder={t('password_placeholder')}
               placeholderTextColor={currentColors.textSecondary}
               value={password}
               onChangeText={setPassword}
@@ -163,7 +168,7 @@ export default function LoginScreen() {
           </View>
 
           <TouchableOpacity onPress={openForgotModal} style={styles.forgotLink} activeOpacity={0.7}>
-            <Text style={[styles.forgotText, { color: currentColors.tint }]}>Esqueci minha senha</Text>
+            <Text style={[styles.forgotText, { color: currentColors.tint }]}>{t('forgot_password')}</Text>
           </TouchableOpacity>
         </View>
 
@@ -180,7 +185,7 @@ export default function LoginScreen() {
           {loading ? (
             <ActivityIndicator color="#000" />
           ) : (
-            <Text style={styles.loginText}>INICIAR SESSÃO</Text>
+            <Text style={styles.loginText}>{t('sign_in')}</Text>
           )}
         </TouchableOpacity>
 
@@ -189,8 +194,8 @@ export default function LoginScreen() {
           onPress={() => router.push('/auth/register')}
           activeOpacity={0.6}
         >
-          <Text style={[styles.registerText, { color: currentColors.textSecondary }]}>
-            Não possui credenciais? <Text style={{ color: currentColors.tint, fontFamily: 'Inter_600SemiBold' }}>Registre-se</Text>
+          <Text style={[styles.registerText, { color: currentColors.tint, fontFamily: 'Inter_600SemiBold' }]}>
+            {t('no_account')}
           </Text>
         </TouchableOpacity>
       </ScrollView>
@@ -218,9 +223,9 @@ export default function LoginScreen() {
               </TouchableOpacity>
             </View>
 
-            <Text style={[styles.modalTitle, { color: currentColors.text }]}>Recuperar Senha</Text>
+            <Text style={[styles.modalTitle, { color: currentColors.text }]}>{t('recover_title')}</Text>
             <Text style={[styles.modalDesc, { color: currentColors.textSecondary }]}>
-              Digite o e-mail vinculado à sua conta StashFlix. Enviaremos um link seguro para redefinição de senha.
+              {t('recover_desc')}
             </Text>
 
             <View
@@ -236,7 +241,7 @@ export default function LoginScreen() {
               <Ionicons name="mail-outline" size={18} color={currentColors.textSecondary} style={styles.inputIcon} />
               <TextInput
                 style={[styles.input, { color: currentColors.text }]}
-                placeholder="seu@email.com"
+                placeholder={t('email_placeholder')}
                 placeholderTextColor={currentColors.textSecondary}
                 value={resetEmail}
                 onChangeText={setResetEmail}
@@ -253,7 +258,7 @@ export default function LoginScreen() {
                 onPress={() => setForgotModalVisible(false)}
                 disabled={resetLoading}
               >
-                <Text style={[styles.modalCancelText, { color: currentColors.textSecondary }]}>CANCELAR</Text>
+                <Text style={[styles.modalCancelText, { color: currentColors.textSecondary }]}>{t('cancel')}</Text>
               </TouchableOpacity>
 
               <TouchableOpacity
@@ -268,7 +273,7 @@ export default function LoginScreen() {
                 {resetLoading ? (
                   <ActivityIndicator size="small" color="#000" />
                 ) : (
-                  <Text style={styles.modalConfirmText}>ENVIAR E-MAIL</Text>
+                  <Text style={styles.modalConfirmText}>{t('send_link')}</Text>
                 )}
               </TouchableOpacity>
             </View>
@@ -282,6 +287,7 @@ export default function LoginScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1 },
   scrollContent: { flexGrow: 1, padding: 24, justifyContent: 'center' },
+  langToggle: { position: 'absolute', top: 50, left: 20, zIndex: 10 },
   themeToggle: { position: 'absolute', top: 50, right: 20, padding: 10, zIndex: 10 },
   logo: { width: 280, height: 95, alignSelf: 'center', resizeMode: 'contain', marginBottom: 10 },
   subtitle: {

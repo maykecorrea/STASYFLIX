@@ -38,7 +38,7 @@ interface VaultAlbum {
 export default function VaultScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { activePalette: theme, isFakeVault } = useAppContext();
+  const { activePalette: theme, isFakeVault, t } = useAppContext();
 
   const [albums, setAlbums] = useState<VaultAlbum[]>([]);
   const [importing, setImporting] = useState(false);
@@ -60,7 +60,7 @@ export default function VaultScreen() {
   const [pwdTarget, setPwdTarget] = useState('');
   const [pwdValue, setPwdValue] = useState('');
 
-  const displayAlbumName = (name: string) => (name === 'Main' ? 'Principal' : name);
+  const displayAlbumName = (name: string) => (name === 'Main' ? t('main_album') : name);
 
   const loadAlbums = useCallback(async () => {
     try {
@@ -93,15 +93,15 @@ export default function VaultScreen() {
 
   const handleAlbumOptions = (album: VaultAlbum) => {
     const label = displayAlbumName(album.name);
-    Alert.alert('Opções do Álbum', label, [
-      { text: 'Cancelar', style: 'cancel' },
+    Alert.alert(t('album_options'), label, [
+      { text: t('cancel'), style: 'cancel' },
       {
-        text: album.isLocked ? 'Remover Senha' : 'Proteger com Senha',
+        text: album.isLocked ? t('remove_pwd') : t('protect_with_pwd'),
         onPress: async () => {
           if (album.isLocked) {
             await removeAlbumPassword(album.name);
             await loadAlbums();
-            Alert.alert('Desprotegido', `A senha do álbum "${label}" foi removida.`);
+            Alert.alert(t('remove_pwd'), label);
           } else {
             setPwdTarget(album.name);
             setPwdValue('');
@@ -110,7 +110,7 @@ export default function VaultScreen() {
         },
       },
       {
-        text: 'Renomear',
+        text: t('rename'),
         onPress: () => {
           if (album.name === 'Main') {
             Alert.alert('Aviso', 'O diretório Principal não pode ser renomeado.');
@@ -122,7 +122,7 @@ export default function VaultScreen() {
         },
       },
       {
-        text: 'Excluir',
+        text: t('delete'),
         style: 'destructive',
         onPress: () => {
           if (album.name === 'Main') {
@@ -130,12 +130,12 @@ export default function VaultScreen() {
             return;
           }
           Alert.alert(
-            'Excluir Álbum',
-            `Deseja excluir "${label}" e todos os arquivos dentro dele?`,
+            t('delete'),
+            `${label}?`,
             [
-              { text: 'Cancelar', style: 'cancel' },
+              { text: t('cancel'), style: 'cancel' },
               {
-                text: 'Excluir',
+                text: t('delete'),
                 style: 'destructive',
                 onPress: async () => {
                   await deleteAlbum(album.name, isFakeVault);
@@ -179,7 +179,7 @@ export default function VaultScreen() {
     setPwdModalVisible(false);
     setPwdValue('');
     await loadAlbums();
-    Alert.alert('Álbum Protegido', `O diretório "${displayAlbumName(pwdTarget)}" foi protegido com senha.`);
+    Alert.alert(t('protect_album'), displayAlbumName(pwdTarget));
   };
 
   const handleQuickImportMedia = async () => {
@@ -206,8 +206,8 @@ export default function VaultScreen() {
         }
         await loadAlbums();
         Alert.alert(
-          'Importação Concluída',
-          `${importedCount} ${importedCount === 1 ? 'arquivo criptografado' : 'arquivos criptografados'} no álbum Principal.`
+          'OK',
+          `${importedCount} ${importedCount === 1 ? t('file_one') : t('file_many')}`
         );
       }
     } catch {
@@ -222,10 +222,10 @@ export default function VaultScreen() {
       {/* Title Header */}
       <View style={styles.header}>
         <Text style={[styles.title, { color: theme.text }]}>
-          {isFakeVault ? 'SISTEMA DE ARQUIVOS (ISCA)' : 'SISTEMA DE ARQUIVOS'}
+          {isFakeVault ? t('file_system_decoy') : t('file_system')}
         </Text>
         <Text style={[styles.subtitle, { color: theme.textSecondary }]}>
-          Cofre seguro e explorador de mídias
+          {t('file_system_sub')}
         </Text>
       </View>
 
@@ -233,7 +233,7 @@ export default function VaultScreen() {
         <View style={[styles.importingBar, { backgroundColor: theme.surface, borderColor: theme.border }]}>
           <ActivityIndicator size="small" color="#FF0033" />
           <Text style={[styles.importingText, { color: theme.text }]}>
-            Criptografando e salvando no cofre...
+            {t('encrypting_saving')}
           </Text>
         </View>
       )}
@@ -249,7 +249,7 @@ export default function VaultScreen() {
         showsVerticalScrollIndicator={false}
         renderItem={({ item }) => {
           const count = item.fileCount ?? 0;
-          const countText = `${count} ${count === 1 ? 'arquivo' : 'arquivos'}`;
+          const countText = `${count} ${count === 1 ? t('file_one') : t('file_many')}`;
           return (
             <Pressable
               style={({ pressed }) => [
@@ -294,7 +294,7 @@ export default function VaultScreen() {
           <View style={styles.emptyState}>
             <Ionicons name="folder-open-outline" size={44} color={theme.textSecondary} />
             <Text style={[styles.emptyText, { color: theme.textSecondary }]}>
-              Nenhum diretório seguro ainda. Toque em + para criar ou importar.
+              {t('empty_albums')}
             </Text>
           </View>
         }
@@ -334,7 +334,7 @@ export default function VaultScreen() {
             onPress={() => {}}
           >
             <View style={styles.sheetHandle} />
-            <Text style={[styles.sheetTitle, { color: theme.text }]}>ADICIONAR AO COFRE</Text>
+            <Text style={[styles.sheetTitle, { color: theme.text }]}>{t('add_to_vault')}</Text>
 
             <TouchableOpacity
               style={[styles.sheetRow, { borderColor: theme.border }]}
@@ -348,9 +348,9 @@ export default function VaultScreen() {
                 <Ionicons name="folder-open" size={22} color="#FF0033" />
               </View>
               <View style={{ flex: 1 }}>
-                <Text style={[styles.sheetRowTitle, { color: theme.text }]}>Novo Álbum</Text>
+                <Text style={[styles.sheetRowTitle, { color: theme.text }]}>{t('new_album')}</Text>
                 <Text style={[styles.sheetRowSub, { color: theme.textSecondary }]}>
-                  Criar uma nova pasta criptografada
+                  {t('new_album_sub')}
                 </Text>
               </View>
               <Ionicons name="chevron-forward" size={18} color={theme.textSecondary} />
@@ -365,10 +365,10 @@ export default function VaultScreen() {
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={[styles.sheetRowTitle, { color: theme.text }]}>
-                  Importar Fotos e Vídeos
+                  {t('import_media')}
                 </Text>
                 <Text style={[styles.sheetRowSub, { color: theme.textSecondary }]}>
-                  Guardar mídias da galeria no álbum Principal
+                  {t('import_media_sub')}
                 </Text>
               </View>
               <Ionicons name="chevron-forward" size={18} color={theme.textSecondary} />
@@ -387,10 +387,10 @@ export default function VaultScreen() {
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={[styles.sheetRowTitle, { color: theme.text }]}>
-                    Backup & Restaurar Nuvem
+                    {t('backup_restore')}
                   </Text>
                   <Text style={[styles.sheetRowSub, { color: theme.textSecondary }]}>
-                    Sincronizar ou baixar arquivos de outro celular
+                    {t('backup_restore_sub')}
                   </Text>
                 </View>
                 <Ionicons name="chevron-forward" size={18} color={theme.textSecondary} />
@@ -414,16 +414,16 @@ export default function VaultScreen() {
               { backgroundColor: theme.surface, borderColor: theme.border },
             ]}
           >
-            <Text style={[styles.modalTitle, { color: theme.text }]}>Novo Álbum</Text>
+            <Text style={[styles.modalTitle, { color: theme.text }]}>{t('new_album')}</Text>
             <Text style={[styles.modalSubtitle, { color: theme.textSecondary }]}>
-              Digite o nome do novo diretório seguro:
+              {t('new_album_prompt')}
             </Text>
             <TextInput
               style={[
                 styles.modalInput,
                 { backgroundColor: theme.background, color: theme.text, borderColor: theme.border },
               ]}
-              placeholder="Ex: Documentos, Viagem..."
+              placeholder="..."
               placeholderTextColor="#9CA3AF"
               value={newAlbumName}
               onChangeText={setNewAlbumName}
@@ -435,11 +435,11 @@ export default function VaultScreen() {
                 style={styles.modalCancelBtn}
               >
                 <Text style={[styles.modalCancelText, { color: theme.textSecondary }]}>
-                  Cancelar
+                  {t('cancel')}
                 </Text>
               </TouchableOpacity>
               <TouchableOpacity onPress={handleCreateAlbum} style={styles.modalSaveBtn}>
-                <Text style={styles.modalSaveText}>Criar</Text>
+                <Text style={styles.modalSaveText}>{t('create')}</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -460,9 +460,9 @@ export default function VaultScreen() {
               { backgroundColor: theme.surface, borderColor: theme.border },
             ]}
           >
-            <Text style={[styles.modalTitle, { color: theme.text }]}>Renomear Álbum</Text>
+            <Text style={[styles.modalTitle, { color: theme.text }]}>{t('rename_album')}</Text>
             <Text style={[styles.modalSubtitle, { color: theme.textSecondary }]}>
-              Digite o novo nome para este diretório:
+              {t('rename_album_sub')}
             </Text>
             <TextInput
               style={[
@@ -479,11 +479,11 @@ export default function VaultScreen() {
                 style={styles.modalCancelBtn}
               >
                 <Text style={[styles.modalCancelText, { color: theme.textSecondary }]}>
-                  Cancelar
+                  {t('cancel')}
                 </Text>
               </TouchableOpacity>
               <TouchableOpacity onPress={handleSaveRename} style={styles.modalSaveBtn}>
-                <Text style={styles.modalSaveText}>Salvar</Text>
+                <Text style={styles.modalSaveText}>{t('save')}</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -504,9 +504,9 @@ export default function VaultScreen() {
               { backgroundColor: theme.surface, borderColor: theme.border },
             ]}
           >
-            <Text style={[styles.modalTitle, { color: theme.text }]}>Proteger Álbum</Text>
+            <Text style={[styles.modalTitle, { color: theme.text }]}>{t('protect_album')}</Text>
             <Text style={[styles.modalSubtitle, { color: theme.textSecondary }]}>
-              Digite uma senha para este diretório:
+              {t('protect_album_sub')}
             </Text>
             <TextInput
               style={[
@@ -526,11 +526,11 @@ export default function VaultScreen() {
                 style={styles.modalCancelBtn}
               >
                 <Text style={[styles.modalCancelText, { color: theme.textSecondary }]}>
-                  Cancelar
+                  {t('cancel')}
                 </Text>
               </TouchableOpacity>
               <TouchableOpacity onPress={handleSavePassword} style={styles.modalSaveBtn}>
-                <Text style={styles.modalSaveText}>Salvar</Text>
+                <Text style={styles.modalSaveText}>{t('save')}</Text>
               </TouchableOpacity>
             </View>
           </View>

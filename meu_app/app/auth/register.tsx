@@ -17,11 +17,12 @@ import { auth } from '@/src/services/FirebaseConfig';
 import { saveUserPreferences } from '@/src/services/FirebaseDB';
 import { useAppContext } from '@/src/contexts/AppContext';
 import { getFriendlyFirebaseAuthError, isValidEmail } from '@/src/services/FirebaseAuthErrors';
+import { LanguageFlagButton } from '@/components/LanguagePickerModal';
 import { Ionicons } from '@expo/vector-icons';
 
 export default function RegisterScreen() {
   const router = useRouter();
-  const { activePalette: currentColors } = useAppContext();
+  const { activePalette: currentColors, t } = useAppContext();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -65,13 +66,17 @@ export default function RegisterScreen() {
       style={[styles.container, { backgroundColor: currentColors.background }]}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
+      <View style={styles.langToggle}>
+        <LanguageFlagButton />
+      </View>
+
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        <Text style={[styles.title, { color: currentColors.text }]}>NOVA CONTA</Text>
-        <Text style={[styles.subtitle, { color: currentColors.tint }]}>CRIAR CREDENCIAIS DE ACESSO</Text>
+        <Text style={[styles.title, { color: currentColors.text }]}>{t('create_account')}</Text>
+        <Text style={[styles.subtitle, { color: currentColors.tint }]}>{t('login_subtitle')}</Text>
 
         <View style={styles.inputContainer}>
           <View
@@ -83,7 +88,7 @@ export default function RegisterScreen() {
             <Ionicons name="mail-outline" size={20} color={currentColors.textSecondary} style={styles.inputIcon} />
             <TextInput
               style={[styles.input, { color: currentColors.text }]}
-              placeholder="SEU E-MAIL"
+              placeholder={t('email_placeholder')}
               placeholderTextColor={currentColors.textSecondary}
               value={email}
               onChangeText={setEmail}
@@ -102,7 +107,7 @@ export default function RegisterScreen() {
             <Ionicons name="lock-closed-outline" size={20} color={currentColors.textSecondary} style={styles.inputIcon} />
             <TextInput
               style={[styles.input, { color: currentColors.text }]}
-              placeholder="SENHA (MÍN. 6 CARACTERES)"
+              placeholder={t('password_placeholder')}
               placeholderTextColor={currentColors.textSecondary}
               value={password}
               onChangeText={setPassword}
@@ -126,7 +131,7 @@ export default function RegisterScreen() {
             <Ionicons name="shield-checkmark-outline" size={20} color={currentColors.textSecondary} style={styles.inputIcon} />
             <TextInput
               style={[styles.input, { color: currentColors.text }]}
-              placeholder="CONFIRMAR SENHA"
+              placeholder={t('confirm_pwd_placeholder')}
               placeholderTextColor={currentColors.textSecondary}
               value={confirmPassword}
               onChangeText={setConfirmPassword}
@@ -149,14 +154,13 @@ export default function RegisterScreen() {
           {loading ? (
             <ActivityIndicator color="#000" />
           ) : (
-            <Text style={styles.loginText}>CRIAR CONTA</Text>
+            <Text style={styles.loginText}>{t('create_account')}</Text>
           )}
         </TouchableOpacity>
 
         <TouchableOpacity style={styles.registerLink} onPress={() => router.back()} activeOpacity={0.6}>
-          <Text style={[styles.registerText, { color: currentColors.textSecondary }]}>
-            Já possui uma conta?{' '}
-            <Text style={{ color: currentColors.tint, fontFamily: 'Inter_600SemiBold' }}>Entrar</Text>
+          <Text style={[styles.registerText, { color: currentColors.tint, fontFamily: 'Inter_600SemiBold' }]}>
+            {t('have_account')}
           </Text>
         </TouchableOpacity>
       </ScrollView>
@@ -166,6 +170,7 @@ export default function RegisterScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
+  langToggle: { position: 'absolute', top: 50, right: 20, zIndex: 10 },
   scrollContent: { flexGrow: 1, padding: 24, justifyContent: 'center' },
   title: { fontSize: 32, fontFamily: 'SpaceGrotesk_700Bold', textAlign: 'center', letterSpacing: 2 },
   subtitle: {

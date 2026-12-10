@@ -9,6 +9,7 @@ import {
   ActivityIndicator,
   Modal,
   TextInput,
+  Image,
 } from 'react-native';
 import { auth } from '@/src/services/FirebaseConfig';
 import { sendPasswordResetEmail, deleteUser } from 'firebase/auth';
@@ -16,13 +17,15 @@ import * as SecureStore from 'expo-secure-store';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { registerDevice } from '@/src/services/ApiService';
 import { useAppContext } from '@/src/contexts/AppContext';
+import { LANGUAGE_MAP } from '@/src/i18n';
 import { getFriendlyFirebaseAuthError } from '@/src/services/FirebaseAuthErrors';
 import { deleteAllUserFirestoreData, syncSettingsToCloud } from '@/src/services/FirebaseDB';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 
 export default function AccountScreen() {
-  const { activePalette: currentColors, userPlan, setUserPlan } = useAppContext();
+  const { activePalette: currentColors, userPlan, setUserPlan, language, t } = useAppContext();
+  const currentLangItem = LANGUAGE_MAP[language];
   const router = useRouter();
   const insets = useSafeAreaInsets();
 
@@ -110,12 +113,12 @@ export default function AccountScreen() {
 
   const handleRestoreFromCloud = async () => {
     Alert.alert(
-      'Restaurar Backup da Nuvem',
-      'Deseja baixar todos os arquivos da nuvem desta conta para este celular? Os álbuns originais serão recriados e criptografados localmente.',
+      t('download_all_cloud'),
+      t('download_all_cloud_sub'),
       [
-        { text: 'Cancelar', style: 'cancel' },
+        { text: t('cancel'), style: 'cancel' },
         {
-          text: 'BAIXAR TUDO',
+          text: t('download_all'),
           onPress: async () => {
             setRestoreLoading(true);
             try {
@@ -147,9 +150,9 @@ export default function AccountScreen() {
       '🚨 PROTOCOLO DE EXCLUSÃO',
       'Isso apagará permanentemente seus arquivos locais, seu backup em nuvem e excluirá sua conta. Esta operação é irreversível.',
       [
-        { text: 'Cancelar', style: 'cancel' },
+        { text: t('cancel'), style: 'cancel' },
         {
-          text: 'DESTRUIR CONTA',
+          text: t('delete'),
           style: 'destructive',
           onPress: async () => {
             try {
@@ -199,9 +202,9 @@ export default function AccountScreen() {
     ? { backgroundColor: '#00F5A0', color: '#000000', label: '💎 ULTRA' }
     : isPro
     ? { backgroundColor: '#FFD700', color: '#000000', label: '👑 PRO VIP' }
-    : { backgroundColor: '#2B2B2B', color: '#FFFFFF', label: 'BÁSICO' };
+    : { backgroundColor: '#2B2B2B', color: '#FFFFFF', label: 'FREE' };
 
-  const currentUserEmail = auth.currentUser?.email || 'Não autenticado';
+  const currentUserEmail = auth.currentUser?.email || '—';
 
   return (
     <ScrollView
@@ -215,9 +218,9 @@ export default function AccountScreen() {
     >
       {/* Header */}
       <View style={styles.header}>
-        <Text style={[styles.title, { color: currentColors.text }]}>GERENCIAR CONTA</Text>
+        <Text style={[styles.title, { color: currentColors.text }]}>{t('manage_account')}</Text>
         <Text style={[styles.subtitle, { color: currentColors.textSecondary }]}>
-          Configurações de perfil e segurança
+          {t('manage_account_sub')}
         </Text>
       </View>
 
@@ -249,13 +252,13 @@ export default function AccountScreen() {
         <View style={[styles.divider, { backgroundColor: currentColors.border }]} />
 
         <View style={styles.infoRow}>
-          <Text style={[styles.infoLabel, { color: currentColors.textSecondary }]}>Plano Atual</Text>
+          <Text style={[styles.infoLabel, { color: currentColors.textSecondary }]}>{t('current_plan')}</Text>
           <Text style={[styles.infoValue, { color: currentColors.text }]}>
             {isUltra
-              ? 'Extremo (ULTRA)'
+              ? t('plan_ultra_desc')
               : isPro
-              ? 'Avançado (PRO)'
-              : 'Gratuito (Limitado)'}
+              ? t('plan_pro_desc')
+              : t('plan_free_desc')}
           </Text>
         </View>
 
@@ -267,7 +270,7 @@ export default function AccountScreen() {
           >
             <Ionicons name="sparkles" size={16} color="#000000" style={{ marginRight: 8 }} />
             <Text style={styles.upgradeButtonText}>
-              {isPro ? 'FAZER UPGRADE PARA ULTRA' : 'FAZER UPGRADE PARA PRO'}
+              {isPro ? t('upgrade_to_ultra_btn') : t('upgrade_to_pro_btn')}
             </Text>
           </TouchableOpacity>
         )}
@@ -275,7 +278,7 @@ export default function AccountScreen() {
 
       {/* AÇÕES E SEGURANÇA */}
       <Text style={[styles.sectionHeader, { color: currentColors.textSecondary }]}>
-        AÇÕES E SEGURANÇA
+        {t('actions_security')}
       </Text>
       <View
         style={[
@@ -283,15 +286,41 @@ export default function AccountScreen() {
           { backgroundColor: currentColors.surface, borderColor: currentColors.border },
         ]}
       >
+        {/* Idioma do Aplicativo com Bandeira PNG */}
+        <TouchableOpacity
+          style={styles.actionRow}
+          onPress={() => router.push('/(drawer)/language')}
+          activeOpacity={0.75}
+        >
+          <View style={styles.actionIconContainer}>
+            <Image
+              source={currentLangItem.flag}
+              style={{ width: 26, height: 18, borderRadius: 3 }}
+              resizeMode="cover"
+            />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={[styles.actionText, { color: currentColors.text }]}>
+              {t('app_language')}
+            </Text>
+            <Text style={[styles.actionSub, { color: currentColors.textSecondary }]}>
+              {currentLangItem.nativeName} · {currentLangItem.regionLabel}
+            </Text>
+          </View>
+          <Ionicons name="chevron-forward" size={18} color={currentColors.textSecondary} />
+        </TouchableOpacity>
+
+        <View style={[styles.divider, { backgroundColor: currentColors.border }]} />
+
         {/* Redefinir Senha */}
         <TouchableOpacity style={styles.actionRow} onPress={handleResetPassword} disabled={resetLoading}>
           <View style={styles.actionIconContainer}>
             <Ionicons name="key" size={18} color="#FF0033" />
           </View>
           <View style={{ flex: 1 }}>
-            <Text style={[styles.actionText, { color: currentColors.text }]}>Redefinir Senha</Text>
+            <Text style={[styles.actionText, { color: currentColors.text }]}>{t('reset_password')}</Text>
             <Text style={[styles.actionSub, { color: currentColors.textSecondary }]}>
-              Enviar e-mail para atualizar credenciais
+              {t('reset_password_sub')}
             </Text>
           </View>
           {resetLoading ? (
@@ -310,10 +339,10 @@ export default function AccountScreen() {
           </View>
           <View style={{ flex: 1 }}>
             <Text style={[styles.actionText, { color: currentColors.text }]}>
-              Redefinir PIN Principal
+              {t('reset_main_pin')}
             </Text>
             <Text style={[styles.actionSub, { color: currentColors.textSecondary }]}>
-              Alterar senha de acesso ao cofre
+              {t('reset_main_pin_sub')}
             </Text>
           </View>
           <Ionicons name="chevron-forward" size={18} color={currentColors.textSecondary} />
@@ -328,13 +357,13 @@ export default function AccountScreen() {
           </View>
           <View style={{ flex: 1 }}>
             <Text style={[styles.actionText, { color: currentColors.text }]}>
-              Criptografia On-Device
+              {t('on_device_crypto')}
             </Text>
             <Text style={[styles.actionSub, { color: currentColors.textSecondary }]}>
-              AES-256 bits ativo e protegendo
+              {t('on_device_crypto_sub')}
             </Text>
           </View>
-          <Text style={styles.activeGreen}>ATIVO</Text>
+          <Text style={styles.activeGreen}>{t('active')}</Text>
         </View>
 
         <View style={[styles.divider, { backgroundColor: currentColors.border }]} />
@@ -345,7 +374,7 @@ export default function AccountScreen() {
             <Ionicons name="phone-portrait-outline" size={18} color="#E5E7EB" />
           </View>
           <View style={{ flex: 1 }}>
-            <Text style={[styles.actionText, { color: currentColors.text }]}>ID do Dispositivo</Text>
+            <Text style={[styles.actionText, { color: currentColors.text }]}>{t('device_id')}</Text>
             <Text
               style={[styles.actionSub, { color: currentColors.textSecondary }]}
               numberOfLines={1}
@@ -373,9 +402,9 @@ export default function AccountScreen() {
             <Ionicons name="log-out-outline" size={18} color="#FF0033" />
           </View>
           <View style={{ flex: 1 }}>
-            <Text style={[styles.actionText, { color: currentColors.text }]}>Sair da Conta</Text>
+            <Text style={[styles.actionText, { color: currentColors.text }]}>{t('sign_out')}</Text>
             <Text style={[styles.actionSub, { color: currentColors.textSecondary }]}>
-              Encerrar sessão no dispositivo
+              {t('sign_out_sub')}
             </Text>
           </View>
           <Ionicons name="chevron-forward" size={18} color={currentColors.textSecondary} />
@@ -384,7 +413,7 @@ export default function AccountScreen() {
 
       {/* NUVEM & MULTI-DISPOSITIVO */}
       <Text style={[styles.sectionHeader, { color: currentColors.textSecondary }]}>
-        NUVEM & MULTI-DISPOSITIVO
+        {t('cloud_multidevice')}
       </Text>
       <View
         style={[
@@ -402,10 +431,10 @@ export default function AccountScreen() {
           </View>
           <View style={{ flex: 1 }}>
             <Text style={[styles.actionText, { color: currentColors.text }]}>
-              Baixar Tudo da Nuvem
+              {t('download_all_cloud')}
             </Text>
             <Text style={[styles.actionSub, { color: currentColors.textSecondary }]}>
-              Restaura álbuns e arquivos da conta neste celular
+              {t('download_all_cloud_sub')}
             </Text>
           </View>
           {restoreLoading ? (
@@ -423,17 +452,17 @@ export default function AccountScreen() {
           </View>
           <View style={{ flex: 1 }}>
             <Text style={[styles.actionText, { color: currentColors.text }]}>
-              Backup Completo no Desktop
+              {t('desktop_backup')}
             </Text>
             <Text style={[styles.actionSub, { color: currentColors.textSecondary }]}>
-              Acesse stashflix.app no PC para gerenciar e baixar o backup em .ZIP
+              {t('desktop_backup_sub')}
             </Text>
           </View>
         </View>
       </View>
 
       {/* ZONA DE PERIGO */}
-      <Text style={[styles.sectionHeader, { color: '#FF0033' }]}>ZONA DE PERIGO</Text>
+      <Text style={[styles.sectionHeader, { color: '#FF0033' }]}>{t('danger_zone')}</Text>
       <TouchableOpacity
         style={styles.nukeButton}
         onPress={handleNukeAccount}
@@ -445,7 +474,7 @@ export default function AccountScreen() {
         ) : (
           <>
             <Ionicons name="trash-bin-outline" size={20} color="#FF0033" style={{ marginRight: 10 }} />
-            <Text style={styles.nukeText}>APAGAR TUDO E EXCLUIR CONTA</Text>
+            <Text style={styles.nukeText}>{t('nuke_account')}</Text>
           </>
         )}
       </TouchableOpacity>

@@ -34,6 +34,7 @@ const SAFE_PREF_KEYS = [
   'cloud_sync_enabled',
   'recovery_email',
   'intruder_video_duration',
+  'app_language',
 ];
 
 const PIN_KEYS = ['user_pin', 'fake_pin', 'kamikaze_pin'] as const;

@@ -29,28 +29,30 @@ import {
   restoreUserPurchases,
 } from '@/src/services/RevenueCatService';
 
+import { TranslationKey } from '@/src/i18n';
+
 const { width } = Dimensions.get('window');
 
-const PRO_FEATURES = [
-  'Sem anúncios',
-  'Armazenamento em Nuvem (10 GB)',
-  'Cofres ilimitados',
-  'Cofre Falso (Isca com PIN Alternativo)',
-  'Personalização (Temas e Teclado)',
-  'Proteção contra Intrusos (Foto e Alarme sonoro)',
-  'Lixeira estendida (30 dias)',
+const PRO_FEATURE_KEYS: TranslationKey[] = [
+  'pro_f1',
+  'pro_f2',
+  'pro_f3',
+  'pro_f4',
+  'pro_f5',
+  'pro_f6',
+  'pro_f7',
 ];
 
-const ULTRA_FEATURES = [
-  'Tudo do Plano PRO',
-  'Armazenamento em Nuvem (100 GB)',
-  'Evidência em Áudio e Vídeo',
-  'Camuflagem (Calculadora, Navegador e Crash)',
-  'Camuflagem de Ícone e Nome (Exclusivo ULTRA)',
-  'PIN de Emergência',
-  'Proteção por Inatividade',
-  'Lixeira máxima (90 dias)',
-  'Suporte prioritário 24h',
+const ULTRA_FEATURE_KEYS: TranslationKey[] = [
+  'ultra_f1',
+  'ultra_f2',
+  'ultra_f3',
+  'ultra_f4',
+  'ultra_f5',
+  'ultra_f6',
+  'ultra_f7',
+  'ultra_f8',
+  'ultra_f9',
 ];
 
 const FALLBACK_PRICES = {
@@ -104,7 +106,7 @@ export default function PaywallScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const params = useLocalSearchParams<{ tier?: string }>();
-  const { setUserPlan } = useAppContext();
+  const { setUserPlan, t } = useAppContext();
 
   const initialTier = params.tier?.toLowerCase() === 'ultra' ? 'ultra' : 'pro';
   const [selectedTier, setSelectedTier] = useState<'pro' | 'ultra'>(initialTier);
@@ -145,7 +147,7 @@ export default function PaywallScreen() {
   const ctaBgColor = isUltra ? '#00F5A0' : '#FF0033';
   const cardBgColor = isUltra ? '#071410' : '#121008';
   const cardBorderColor = isUltra ? 'rgba(0, 245, 160, 0.28)' : 'rgba(255, 215, 0, 0.28)';
-  const features = isUltra ? ULTRA_FEATURES : PRO_FEATURES;
+  const featureKeys = isUltra ? ULTRA_FEATURE_KEYS : PRO_FEATURE_KEYS;
 
   const matchedPackage = useMemo(
     () => findMatchingPackage(packages, selectedTier, selectedPeriod),
@@ -263,7 +265,7 @@ export default function PaywallScreen() {
         {/* Title */}
         <View style={styles.titleWrapper}>
           <Text style={[styles.title, { color: accentColor }]}>
-            {isUltra ? 'UPGRADE PARA O ULTRA' : 'UPGRADE PARA O PRO'}
+            {isUltra ? t('upgrade_ultra') : t('upgrade_pro')}
           </Text>
           <Animated.Text
             style={[
@@ -275,7 +277,7 @@ export default function PaywallScreen() {
               },
             ]}
           >
-            {isUltra ? 'UPGRADE PARA O ULTRA' : 'UPGRADE PARA O PRO'}
+            {isUltra ? t('upgrade_ultra') : t('upgrade_pro')}
           </Animated.Text>
         </View>
 
@@ -319,15 +321,15 @@ export default function PaywallScreen() {
           ]}
         >
           <Text style={styles.cardTitle}>
-            {isUltra ? 'NÍVEL DE ACESSO: EXTREMO' : 'NÍVEL DE ACESSO: AVANÇADO'}
+            {isUltra ? t('access_extreme') : t('access_advanced')}
           </Text>
           <View style={styles.cardDivider} />
 
           <View style={styles.featureList}>
-            {features.map((feat, i) => (
-              <View key={i} style={styles.featureRow}>
+            {featureKeys.map((featKey) => (
+              <View key={featKey} style={styles.featureRow}>
                 <Ionicons name="checkmark-sharp" size={16} color={accentColor} style={{ marginTop: 2 }} />
-                <Text style={styles.featureText}>{feat}</Text>
+                <Text style={styles.featureText}>{t(featKey)}</Text>
               </View>
             ))}
           </View>
@@ -349,7 +351,7 @@ export default function PaywallScreen() {
                 { color: selectedPeriod === 'monthly' ? '#FFFFFF' : '#9CA3AF' },
               ]}
             >
-              MENSAL
+              {t('monthly')}
             </Text>
           </TouchableOpacity>
 
@@ -367,7 +369,7 @@ export default function PaywallScreen() {
                 { color: selectedPeriod === 'annual' ? '#FFFFFF' : '#9CA3AF' },
               ]}
             >
-              ANUAL
+              {t('annual')}
             </Text>
           </TouchableOpacity>
         </View>
@@ -391,7 +393,7 @@ export default function PaywallScreen() {
             <ActivityIndicator color="#000000" />
           ) : (
             <Text style={styles.buttonText}>
-              {`ASSINAR ${isUltra ? 'ULTRA' : 'PRO'} - ${priceDisplay}`}
+              {`${isUltra ? t('subscribe_ultra') : t('subscribe_pro')} - ${priceDisplay}`}
             </Text>
           )}
         </TouchableOpacity>
@@ -402,16 +404,16 @@ export default function PaywallScreen() {
           disabled={loading}
           style={{ marginTop: 22 }}
         >
-          <Text style={styles.restoreText}>Restaurar Compras</Text>
+          <Text style={styles.restoreText}>{t('restore_purchases')}</Text>
         </TouchableOpacity>
 
         {/* Legal Links */}
         <View style={styles.legalRow}>
           <TouchableOpacity onPress={() => openLegalUrl('https://stashflix.app/terms.html')}>
-            <Text style={styles.legalText}>Termos de Uso</Text>
+            <Text style={styles.legalText}>{t('terms_of_use')}</Text>
           </TouchableOpacity>
           <TouchableOpacity onPress={() => openLegalUrl('https://stashflix.app/privacy.html')}>
-            <Text style={styles.legalText}>Política de Privacidade</Text>
+            <Text style={styles.legalText}>{t('privacy_policy')}</Text>
           </TouchableOpacity>
         </View>
       </ScrollView>

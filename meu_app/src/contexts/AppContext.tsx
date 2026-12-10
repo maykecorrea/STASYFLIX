@@ -4,8 +4,16 @@ import { useColorScheme as useSystemColorScheme } from 'react-native';
 import { Palettes, ThemePalette } from '@/constants/theme';
 import { onAuthStateChanged } from 'firebase/auth';
 import { auth } from '@/src/services/FirebaseConfig';
+import {
+  LanguageCode,
+  LANGUAGE_MAP,
+  detectDeviceLanguage,
+  translate,
+  TranslationKey,
+} from '@/src/i18n';
 
 type ColorSchemeType = 'light' | 'dark' | 'system';
+export type LanguagePreference = 'auto' | LanguageCode;
 
 export interface CustomThemeColors {
   text: string;
@@ -28,6 +36,10 @@ interface AppContextProps {
   setCustomThemeColors: (colors: CustomThemeColors) => void;
   userPlan: string;
   setUserPlan: (plan: string) => void;
+  language: LanguageCode;
+  languagePreference: LanguagePreference;
+  setLanguage: (pref: LanguagePreference) => Promise<void>;
+  t: (key: TranslationKey) => string;
 }
 
 const AppContext = createContext<AppContextProps>({
@@ -44,6 +56,10 @@ const AppContext = createContext<AppContextProps>({
   setCustomThemeColors: () => {},
   userPlan: 'FREE',
   setUserPlan: () => {},
+  language: detectDeviceLanguage(),
+  languagePreference: 'auto',
+  setLanguage: async () => {},
+  t: (key) => translate(detectDeviceLanguage(), key),
 });
 
 export const AppProvider = ({ children }: { children: React.ReactNode }) => {
@@ -52,6 +68,7 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
   const [isFakeVault, setFakeVault] = useState(false);
   const [disguiseMode, setDisguiseModeState] = useState<'none' | 'calculator' | 'crash' | 'browser'>('none');
   const [userPlan, setUserPlanState] = useState<string>('FREE');
+  const [languagePreference, setLanguagePreferenceState] = useState<LanguagePreference>('auto');
   
   // Custom theme colors for each theme mode
   const [customColorsSystem, setCustomColorsSystem] = useState<CustomThemeColors>({
@@ -92,6 +109,11 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
 
       const savedPlan = await SecureStore.getItemAsync('user_plan');
       if (savedPlan) setUserPlanState(savedPlan);
+
+      const savedLang = await SecureStore.getItemAsync('app_language');
+      if (savedLang === 'auto' || (savedLang && savedLang in LANGUAGE_MAP)) {
+        setLanguagePreferenceState(savedLang as LanguagePreference);
+      }
 
       // Sincroniza silenciosamente o status com o backend
       import('@/src/services/ApiService').then(async ({ registerDevice }) => {
@@ -151,6 +173,9 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
             if (prefs.app_color_scheme) setColorSchemeState(prefs.app_color_scheme);
             if (prefs.disguise_mode) setDisguiseModeState(prefs.disguise_mode);
             if (prefs.user_plan) setUserPlanState(prefs.user_plan);
+            if (prefs.app_language === 'auto' || (prefs.app_language && prefs.app_language in LANGUAGE_MAP)) {
+              setLanguagePreferenceState(prefs.app_language as LanguagePreference);
+            }
           }
 
           // Vincula conta Firebase ao RevenueCat e verifica assinatura PRO/ULTRA ativa na Google Play / App Store
@@ -267,6 +292,20 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
     };
   }
 
+  const setLanguage = async (pref: LanguagePreference) => {
+    setLanguagePreferenceState(pref);
+    await SecureStore.setItemAsync('app_language', pref);
+    try {
+      const { syncSettingsToCloud } = await import('@/src/services/FirebaseDB');
+      await syncSettingsToCloud();
+    } catch (e) {}
+  };
+
+  const language: LanguageCode =
+    languagePreference === 'auto' ? detectDeviceLanguage() : languagePreference;
+
+  const t = (key: TranslationKey) => translate(language, key);
+
   return (
     <AppContext.Provider value={{
       themeColor,
@@ -281,7 +320,11 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
       customThemeColors,
       setCustomThemeColors,
       userPlan,
-      setUserPlan
+      setUserPlan,
+      language,
+      languagePreference,
+      setLanguage,
+      t,
     }}>
       {children}
     </AppContext.Provider>

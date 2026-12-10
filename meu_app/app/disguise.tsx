@@ -19,7 +19,7 @@ import { syncSettingsToCloud } from '@/src/services/FirebaseDB';
 export default function DisguiseScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { activePalette: theme, disguiseMode, setDisguiseMode, userPlan } = useAppContext();
+  const { activePalette: theme, disguiseMode, setDisguiseMode, userPlan, t } = useAppContext();
 
   const isUltra = userPlan === 'ULTRA';
   const [keyword, setKeyword] = useState('Batman');
@@ -33,11 +33,11 @@ export default function DisguiseScreen() {
   const handleSelectMode = (mode: 'none' | 'calculator' | 'crash' | 'browser', label: string) => {
     if (mode !== 'none' && !isUltra) {
       Alert.alert(
-        'Recurso Exclusivo ULTRA',
-        `${label} faz parte do Plano ULTRA.`,
+        t('ultra_feature'),
+        `${label}`,
         [
-          { text: 'Cancelar', style: 'cancel' },
-          { text: 'VER PLANO ULTRA', onPress: () => router.push('/paywall?tier=ultra') },
+          { text: t('cancel'), style: 'cancel' },
+          { text: t('view_plans'), onPress: () => router.push('/paywall?tier=ultra') },
         ]
       );
       return;
@@ -53,8 +53,8 @@ export default function DisguiseScreen() {
     await SecureStore.setItemAsync('disguise_keyword', keyword.trim());
     syncSettingsToCloud().catch(() => {});
     Alert.alert(
-      'Palavra-Chave Salva',
-      `Digite "${keyword.trim()}" no buscador do disfarce de navegador para revelar o teclado secreto.`
+      'OK',
+      `"${keyword.trim()}"`
     );
   };
 
@@ -69,7 +69,7 @@ export default function DisguiseScreen() {
         >
           <Ionicons name="arrow-back" size={24} color="#FF0033" />
         </TouchableOpacity>
-        <Text style={[styles.title, { color: theme.text }]}>CAMUFLAGEM & DISFARCE</Text>
+        <Text style={[styles.title, { color: theme.text }]}>{t('camo_screen_title')}</Text>
         <View style={{ width: 32 }} />
       </View>
 
@@ -95,10 +95,10 @@ export default function DisguiseScreen() {
           </View>
           <View style={{ flex: 1 }}>
             <Text style={[styles.iconCamoTitle, { color: theme.text }]}>
-              Camuflagem de Ícone & Nome [ULTRA]
+              {t('icon_camo_title')} [ULTRA]
             </Text>
             <Text style={[styles.iconCamoDesc, { color: theme.textSecondary }]}>
-              Escolha outros ícones e nomes na tela inicial: Calculadora, Navegador, Clima, Google, Safari
+              {t('icon_camo_desc')}
             </Text>
           </View>
           <Ionicons name="chevron-forward" size={20} color="#FF0033" />
@@ -106,7 +106,7 @@ export default function DisguiseScreen() {
 
         {/* MODO DE FACHADA */}
         <Text style={[styles.sectionTitle, { color: theme.textSecondary }]}>
-          MODO DE FACHADA (LOCK SCREEN)
+          {t('facade_mode')}
         </Text>
 
         <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
@@ -116,10 +116,10 @@ export default function DisguiseScreen() {
               styles.optionRow,
               disguiseMode === 'none' && { backgroundColor: theme.surfaceHighlight },
             ]}
-            onPress={() => handleSelectMode('none', 'Padrão')}
+            onPress={() => handleSelectMode('none', t('default_vault'))}
           >
             <Text style={[styles.optionText, { color: theme.text }]}>
-              Padrão (Cofre Cyberpunk)
+              {t('default_vault')}
             </Text>
           </Pressable>
 
@@ -131,9 +131,9 @@ export default function DisguiseScreen() {
               styles.optionRow,
               disguiseMode === 'calculator' && { backgroundColor: 'rgba(255, 0, 51, 0.1)' },
             ]}
-            onPress={() => handleSelectMode('calculator', 'Calculadora Falsa')}
+            onPress={() => handleSelectMode('calculator', t('fake_calc'))}
           >
-            <Text style={[styles.optionText, { color: theme.text }]}>Calculadora Falsa</Text>
+            <Text style={[styles.optionText, { color: theme.text }]}>{t('fake_calc')}</Text>
             <View style={styles.ultraBadge}>
               <Text style={styles.ultraBadgeText}>ULTRA</Text>
             </View>
@@ -149,10 +149,10 @@ export default function DisguiseScreen() {
                   disguiseMode === 'crash' ? 'rgba(255, 0, 51, 0.1)' : 'transparent',
               },
             ]}
-            onPress={() => handleSelectMode('crash', 'Falsa Falha no Sistema (Crash)')}
+            onPress={() => handleSelectMode('crash', t('fake_crash'))}
           >
             <Text style={[styles.optionText, { color: theme.text }]}>
-              Falsa Falha no Sistema (Crash)
+              {t('fake_crash')}
             </Text>
             <View style={styles.ultraBadge}>
               <Text style={styles.ultraBadgeText}>ULTRA</Text>
@@ -170,10 +170,10 @@ export default function DisguiseScreen() {
                 marginBottom: 8,
               },
             ]}
-            onPress={() => handleSelectMode('browser', 'Disfarce de Navegador Web')}
+            onPress={() => handleSelectMode('browser', t('fake_browser'))}
           >
             <Text style={[styles.optionText, { color: theme.text }]}>
-              Disfarce de Navegador Web
+              {t('fake_browser')}
             </Text>
             <View style={styles.ultraBadge}>
               <Text style={styles.ultraBadgeText}>ULTRA</Text>

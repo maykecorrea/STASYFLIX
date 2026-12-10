@@ -21,7 +21,7 @@ import { getAlbums, createAlbum, deleteAlbum } from '@/src/services/VaultService
 export default function DecoyDrawerScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { activePalette: theme, userPlan } = useAppContext();
+  const { activePalette: theme, userPlan, t } = useAppContext();
 
   const isProOrUltra = userPlan === 'PRO' || userPlan === 'ULTRA' || userPlan === 'TRIAL';
   const isUltra = userPlan === 'ULTRA';
@@ -55,11 +55,11 @@ export default function DecoyDrawerScreen() {
   const handleSaveFakePin = async () => {
     if (!isProOrUltra) {
       Alert.alert(
-        'Recurso PRO',
-        'O Cofre Falso (PIN Alternativo) faz parte dos planos PRO e ULTRA.',
+        'PRO',
+        t('fake_pin_desc'),
         [
-          { text: 'Cancelar', style: 'cancel' },
-          { text: 'VER PLANOS', onPress: () => router.push('/paywall') },
+          { text: t('cancel'), style: 'cancel' },
+          { text: t('view_plans'), onPress: () => router.push('/paywall') },
         ]
       );
       return;
@@ -82,20 +82,17 @@ export default function DecoyDrawerScreen() {
 
     await SecureStore.setItemAsync('fake_pin', fakePin);
     syncSettingsToCloud().catch(() => {});
-    Alert.alert(
-      'PIN Alternativo Salvo',
-      'Ao digitar este PIN na tela de bloqueio, o app abrirá silenciosamente o cofre isca.'
-    );
+    Alert.alert(t('save_fake_pin'), t('fake_pin_desc'));
   };
 
   const handleSaveKamikazePin = async () => {
     if (!isUltra) {
       Alert.alert(
-        'Recurso ULTRA',
-        'O PIN de Emergência (Kamikaze) é exclusivo do Plano ULTRA.',
+        t('ultra_feature'),
+        t('emergency_pin_desc'),
         [
-          { text: 'Cancelar', style: 'cancel' },
-          { text: 'VER PLANO ULTRA', onPress: () => router.push('/paywall?tier=ultra') },
+          { text: t('cancel'), style: 'cancel' },
+          { text: t('view_plans'), onPress: () => router.push('/paywall?tier=ultra') },
         ]
       );
       return;
@@ -114,10 +111,7 @@ export default function DecoyDrawerScreen() {
 
     await SecureStore.setItemAsync('kamikaze_pin', kamikazePin);
     syncSettingsToCloud().catch(() => {});
-    Alert.alert(
-      'PIN de Emergência Ativado',
-      'Ao digitar este PIN na tela de bloqueio, todo o cofre real será destruído silenciosamente e o cofre isca será exibido.'
-    );
+    Alert.alert(t('save_emergency_pin'), t('emergency_pin_desc'));
   };
 
   const handleCreateFolder = async () => {
@@ -132,10 +126,10 @@ export default function DecoyDrawerScreen() {
   };
 
   const handleDeleteFolder = (name: string) => {
-    Alert.alert('Excluir Pasta Isca', `Deseja apagar a pasta "${name}" do cofre falso?`, [
-      { text: 'Cancelar', style: 'cancel' },
+    Alert.alert(t('delete'), `${name}?`, [
+      { text: t('cancel'), style: 'cancel' },
       {
-        text: 'Excluir',
+        text: t('delete'),
         style: 'destructive',
         onPress: async () => {
           await deleteAlbum(name, true);
@@ -145,7 +139,7 @@ export default function DecoyDrawerScreen() {
     ]);
   };
 
-  const displayAlbumName = (name: string) => (name === 'Main' ? 'Principal' : name);
+  const displayAlbumName = (name: string) => (name === 'Main' ? t('main_album') : name);
 
   return (
     <ScrollView
@@ -159,11 +153,11 @@ export default function DecoyDrawerScreen() {
     >
       {/* 01. CONFIGURAÇÃO DO PIN FALSO */}
       <Text style={[styles.sectionHeader, { color: theme.textSecondary }]}>
-        {'// 01. CONFIGURAÇÃO DO PIN FALSO'}
+        {t('sec_fake_pin')}
       </Text>
       <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
         <Text style={[styles.cardDesc, { color: theme.textSecondary }]}>
-          Defina a senha de 4 dígitos para abrir o cofre falso em caso de coação.
+          {t('fake_pin_desc')}
         </Text>
 
         <View style={styles.inputRow}>
@@ -199,17 +193,17 @@ export default function DecoyDrawerScreen() {
           ]}
           onPress={handleSaveFakePin}
         >
-          <Text style={styles.pinkOutlineBtnText}>SALVAR PIN ALTERNATIVO</Text>
+          <Text style={styles.pinkOutlineBtnText}>{t('save_fake_pin')}</Text>
         </Pressable>
       </View>
 
       {/* 02. EXPLORADOR DE ARQUIVOS ISCA */}
       <Text style={[styles.sectionHeader, { color: theme.textSecondary, marginTop: 26 }]}>
-        {'// 02. EXPLORADOR DE ARQUIVOS ISCA'}
+        {t('sec_decoy_explorer')}
       </Text>
       <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
         <Text style={[styles.cardDesc, { color: theme.textSecondary }]}>
-          Estas são as pastas que aparecerão ao digitar o PIN Falso.
+          {t('decoy_explorer_desc')}
         </Text>
 
         {decoyAlbums.map((album) => (
@@ -247,13 +241,13 @@ export default function DecoyDrawerScreen() {
           onPress={() => setCreateModalVisible(true)}
         >
           <Ionicons name="add-circle-outline" size={18} color="#10B981" />
-          <Text style={styles.mintOutlineBtnText}>CRIAR PASTA VAZIA</Text>
+          <Text style={styles.mintOutlineBtnText}>{t('create_empty_folder')}</Text>
         </Pressable>
       </View>
 
       {/* 03. PIN DE EMERGÊNCIA [ULTRA] */}
       <Text style={[styles.sectionHeader, { color: theme.textSecondary, marginTop: 26 }]}>
-        {'// 03. PIN DE EMERGÊNCIA [ULTRA]'}
+        {t('sec_emergency_pin')}
       </Text>
       <View
         style={[
@@ -267,7 +261,7 @@ export default function DecoyDrawerScreen() {
       >
         <View style={styles.emergencyTopRow}>
           <Text style={[styles.cardDesc, { color: theme.textSecondary, flex: 1, marginBottom: 0 }]}>
-            PIN fatal de ameaça. Ele abrirá as pastas de isca, porém apagará permanentemente todo o cofre original de forma silenciosa.
+            {t('emergency_pin_desc')}
           </Text>
           <View style={styles.ultraPill}>
             <Text style={styles.ultraPillText}>ULTRA</Text>
@@ -312,7 +306,7 @@ export default function DecoyDrawerScreen() {
           onPress={handleSaveKamikazePin}
         >
           <Ionicons name="skull-outline" size={18} color="#FF0033" />
-          <Text style={styles.pinkOutlineBtnText}>SALVAR PIN DE EMERGÊNCIA</Text>
+          <Text style={styles.pinkOutlineBtnText}>{t('save_emergency_pin')}</Text>
         </Pressable>
       </View>
 

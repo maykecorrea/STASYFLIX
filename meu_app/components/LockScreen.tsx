@@ -21,7 +21,7 @@ interface LockScreenProps {
 
 export default function LockScreen({ visible, onUnlocked }: LockScreenProps) {
   const router = useRouter();
-  const { activePalette: theme, setFakeVault, disguiseMode } = useAppContext();
+  const { activePalette: theme, setFakeVault, disguiseMode, t } = useAppContext();
   const [pin, setPin] = useState('');
   const [errorVisible, setErrorVisible] = useState(false);
   const [errorCount, setErrorCount] = useState(0);
@@ -661,7 +661,7 @@ export default function LockScreen({ visible, onUnlocked }: LockScreenProps) {
 
         <Text style={[styles.title, { color: theme.text }]}>StashFlix</Text>
         <Text style={[styles.subtitle, { color: errorVisible ? theme.error : theme.textSecondary }]}>
-          {isRecording ? 'VERIFICANDO PIN...' : (errorVisible ? 'ACESSO NEGADO' : 'SISTEMA TRANCADO')}
+          {isRecording ? 'VERIFICANDO PIN...' : (errorVisible ? 'ACESSO NEGADO' : t('system_locked'))}
         </Text>
         
         <Animated.View style={[styles.display, animatedStyle]}>
@@ -719,7 +719,7 @@ export default function LockScreen({ visible, onUnlocked }: LockScreenProps) {
           activeOpacity={0.7}
         >
           <Text style={{ color: theme.textSecondary, fontFamily: 'Inter_600SemiBold', fontSize: 13 }}>
-            Esqueceu o PIN?
+            {t('forgot_pin')}
           </Text>
         </TouchableOpacity>
 

@@ -1,10 +1,11 @@
 import React, { useEffect } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Image } from 'react-native';
 import { DrawerContentScrollView } from '@react-navigation/drawer';
 import { useRouter, usePathname } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAppContext } from '@/src/contexts/AppContext';
+import { LANGUAGE_MAP, TranslationKey } from '@/src/i18n';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -15,43 +16,45 @@ import Animated, {
 import { LinearGradient } from 'expo-linear-gradient';
 
 interface DrawerTile {
-  name: string;
+  key: TranslationKey;
   route: string;
   icon: keyof typeof Ionicons.glyphMap;
   tier?: 'PRO' | 'ULTRA';
+  isLanguage?: boolean;
 }
 
 interface DrawerSection {
-  title: string;
+  titleKey: TranslationKey;
   items: DrawerTile[];
 }
 
 const DRAWER_SECTIONS: DrawerSection[] = [
   {
-    title: 'ARMAZENAMENTO',
+    titleKey: 'sec_storage',
     items: [
-      { name: 'Meu Cofre', route: '/(drawer)', icon: 'lock-closed' },
-      { name: 'Lixeira', route: '/(drawer)/trash', icon: 'trash' },
-      { name: 'Backup & Nuvem', route: '/backup-cloud', icon: 'cloud-done', tier: 'PRO' },
+      { key: 'nav_vault', route: '/(drawer)', icon: 'lock-closed' },
+      { key: 'nav_trash', route: '/(drawer)/trash', icon: 'trash' },
+      { key: 'nav_backup', route: '/backup-cloud', icon: 'cloud-done', tier: 'PRO' },
     ],
   },
   {
-    title: 'SEGURANÇA EXTREMA',
+    titleKey: 'sec_extreme',
     items: [
-      { name: 'Proteção', route: '/(drawer)/anti-invasion', icon: 'shield-half', tier: 'PRO' },
-      { name: 'Cofre Falso', route: '/(drawer)/decoy', icon: 'folder', tier: 'PRO' },
-      { name: 'Camuflagem Ícone', route: '/(drawer)/icon-camouflage', icon: 'apps', tier: 'ULTRA' },
-      { name: 'Camuflagem Tela', route: '/disguise', icon: 'calculator', tier: 'ULTRA' },
-      { name: 'Emergência (Dead Man)', route: '/emergency', icon: 'warning', tier: 'ULTRA' },
+      { key: 'nav_protection', route: '/(drawer)/anti-invasion', icon: 'shield-half', tier: 'PRO' },
+      { key: 'nav_decoy', route: '/(drawer)/decoy', icon: 'folder', tier: 'PRO' },
+      { key: 'nav_icon_camo', route: '/(drawer)/icon-camouflage', icon: 'apps', tier: 'ULTRA' },
+      { key: 'nav_screen_camo', route: '/disguise', icon: 'calculator', tier: 'ULTRA' },
+      { key: 'nav_emergency', route: '/emergency', icon: 'warning', tier: 'ULTRA' },
     ],
   },
   {
-    title: 'AJUSTES GERAIS',
+    titleKey: 'sec_general',
     items: [
-      { name: 'Aparência', route: '/(drawer)/appearance', icon: 'color-palette' },
-      { name: 'Meu Plano', route: '/subscription', icon: 'star' },
-      { name: 'Conta & Segurança', route: '/(drawer)/account', icon: 'person-circle' },
-      { name: 'Ajuda & Privacidade', route: '/(drawer)/help', icon: 'help-buoy' },
+      { key: 'nav_appearance', route: '/(drawer)/appearance', icon: 'color-palette' },
+      { key: 'nav_plan', route: '/subscription', icon: 'star' },
+      { key: 'nav_account', route: '/(drawer)/account', icon: 'person-circle' },
+      { key: 'nav_language', route: '/(drawer)/language', icon: 'globe-outline', isLanguage: true },
+      { key: 'nav_help', route: '/(drawer)/help', icon: 'help-buoy' },
     ],
   },
 ];
@@ -60,7 +63,8 @@ export function CustomDrawerContent(props: any) {
   const router = useRouter();
   const pathname = usePathname();
   const insets = useSafeAreaInsets();
-  const { activePalette: theme } = useAppContext();
+  const { activePalette: theme, language, t } = useAppContext();
+  const currentLangItem = LANGUAGE_MAP[language];
 
   const rotationValue = useSharedValue(0);
 
@@ -97,17 +101,17 @@ export function CustomDrawerContent(props: any) {
     >
       {/* Header */}
       <View style={styles.header}>
-        <Text style={[styles.headerTitle, { color: theme.tint }]}>MENU</Text>
+        <Text style={[styles.headerTitle, { color: theme.tint }]}>{t('menu')}</Text>
         <Text style={[styles.headerSubtitle, { color: theme.textSecondary }]}>
-          SISTEMA STASHFLIX
+          {t('system_subtitle')}
         </Text>
       </View>
 
       {/* Sections */}
       {DRAWER_SECTIONS.map((section) => (
-        <View key={section.title} style={styles.sectionBlock}>
+        <View key={section.titleKey} style={styles.sectionBlock}>
           <Text style={[styles.sectionTitle, { color: theme.textSecondary }]}>
-            {section.title}
+            {t(section.titleKey)}
           </Text>
 
           <View style={styles.gridContainer}>
@@ -135,7 +139,7 @@ export function CustomDrawerContent(props: any) {
               const textColor = active ? theme.tint : theme.text;
 
               return (
-                <View key={item.name} style={styles.tileWrapper}>
+                <View key={item.key} style={styles.tileWrapper}>
                   <TouchableOpacity
                     style={[
                       styles.gridItem,
@@ -157,17 +161,32 @@ export function CustomDrawerContent(props: any) {
                     }}
                     activeOpacity={0.75}
                   >
-                    <Ionicons
-                      name={item.icon}
-                      size={32}
-                      color={iconColor}
-                      style={{ marginBottom: 8 }}
-                    />
+                    {item.isLanguage ? (
+                      <Image
+                        source={currentLangItem.flag}
+                        style={{
+                          width: 40,
+                          height: 27,
+                          borderRadius: 5,
+                          marginBottom: 10,
+                          borderWidth: 1,
+                          borderColor: 'rgba(255,255,255,0.22)',
+                        }}
+                        resizeMode="cover"
+                      />
+                    ) : (
+                      <Ionicons
+                        name={item.icon}
+                        size={32}
+                        color={iconColor}
+                        style={{ marginBottom: 8 }}
+                      />
+                    )}
                     <Text
                       style={[styles.itemText, { color: textColor }]}
                       numberOfLines={2}
                     >
-                      {item.name}
+                      {item.isLanguage ? `${t(item.key)} (${currentLangItem.code.toUpperCase()})` : t(item.key)}
                     </Text>
                   </TouchableOpacity>
 
@@ -217,12 +236,12 @@ export function CustomDrawerContent(props: any) {
           }}
         >
           <Ionicons name="star" size={18} color="#FFD700" style={{ marginRight: 8 }} />
-          <Text style={styles.plansBtnText}>VER PLANOS</Text>
+          <Text style={styles.plansBtnText}>{t('view_plans')}</Text>
         </TouchableOpacity>
       </View>
 
       {/* Version Footer */}
-      <Text style={[styles.versionText, { color: theme.textSecondary }]}>v1.0.6</Text>
+      <Text style={[styles.versionText, { color: theme.textSecondary }]}>v1.0.7</Text>
     </DrawerContentScrollView>
   );
 }

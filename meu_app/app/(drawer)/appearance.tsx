@@ -37,6 +37,7 @@ export default function AppearanceScreen() {
     customThemeColors,
     setCustomThemeColors,
     userPlan,
+    t,
   } = useAppContext();
 
   const isProOrUltra = userPlan === 'PRO' || userPlan === 'ULTRA' || userPlan === 'TRIAL';
@@ -60,11 +61,11 @@ export default function AppearanceScreen() {
   const handleOpenPicker = (colorType: keyof CustomThemeColors) => {
     if (!isProOrUltra) {
       Alert.alert(
-        'Recurso PRO 👑',
-        'O Tema Customizado (Modo Criador) faz parte dos planos PRO e ULTRA.',
+        'PRO',
+        t('custom_theme_desc'),
         [
-          { text: 'Cancelar', style: 'cancel' },
-          { text: 'VER PLANOS', onPress: () => router.push('/paywall') },
+          { text: t('cancel'), style: 'cancel' },
+          { text: t('view_plans'), onPress: () => router.push('/paywall') },
         ]
       );
       return;
@@ -91,11 +92,11 @@ export default function AppearanceScreen() {
   const handleIconChange = async (option: DisguiseOption) => {
     if (!option.isFree && !isUltra) {
       Alert.alert(
-        'Acesso Restrito ULTRA 💎',
-        `O disfarce de ícone "${option.label}" é exclusivo do Plano ULTRA.`,
+        t('ultra_feature'),
+        `${option.label}`,
         [
-          { text: 'Cancelar', style: 'cancel' },
-          { text: 'VER PLANO ULTRA', onPress: () => router.push('/paywall?tier=ultra') },
+          { text: t('cancel'), style: 'cancel' },
+          { text: t('view_plans'), onPress: () => router.push('/paywall?tier=ultra') },
         ]
       );
       return;
@@ -105,8 +106,8 @@ export default function AppearanceScreen() {
     await SecureStore.setItemAsync('app_icon_disguise', option.id);
     syncSettingsToCloud().catch(() => {});
     Alert.alert(
-      'Ícone Atualizado',
-      `O disfarce de ícone foi configurado para "${option.displayName}".`
+      t('app_icon'),
+      `${option.displayName}`
     );
   };
 
@@ -129,7 +130,7 @@ export default function AppearanceScreen() {
     >
       {/* TEMA DO SISTEMA */}
       <View style={styles.section}>
-        <Text style={[styles.sectionTitle, { color: theme.text }]}>TEMA DO SISTEMA</Text>
+        <Text style={[styles.sectionTitle, { color: theme.text }]}>{t('system_theme')}</Text>
         <View style={styles.rowGroup}>
           {(['system', 'dark', 'light'] as const).map((mode) => {
             const active = colorSchemeMode === mode;
@@ -171,10 +172,10 @@ export default function AppearanceScreen() {
         ]}
       >
         <Text style={[styles.creatorTitle, { color: theme.text }]}>
-          TEMA CUSTOMIZADO (CRIADOR) 👑
+          {t('custom_theme')}
         </Text>
         <Text style={[styles.creatorDesc, { color: theme.textSecondary }]}>
-          Personalize as cores da interface de acordo com a sua preferência:
+          {t('custom_theme_desc')}
         </Text>
 
         <View style={styles.circlesRow}>
@@ -202,7 +203,7 @@ export default function AppearanceScreen() {
 
       {/* TECLADO DE BLOQUEIO */}
       <View style={styles.section}>
-        <Text style={[styles.sectionTitle, { color: theme.text }]}>TECLADO DE BLOQUEIO</Text>
+        <Text style={[styles.sectionTitle, { color: theme.text }]}>{t('lock_keypad')}</Text>
         <View style={styles.rowGroup}>
           <TouchableOpacity
             style={[
@@ -221,7 +222,7 @@ export default function AppearanceScreen() {
                 { color: lockStyle === 'geometric' ? '#000000' : theme.textSecondary },
               ]}
             >
-              {'GEOMÉTRICO\n(DIAMANTE)'}
+              {t('geometric_keypad')}
             </Text>
           </TouchableOpacity>
 
@@ -242,7 +243,7 @@ export default function AppearanceScreen() {
                 { color: lockStyle === 'standard' ? '#000000' : theme.textSecondary },
               ]}
             >
-              PADRÃO (CÍRCULOS)
+              {t('standard_keypad')}
             </Text>
           </TouchableOpacity>
         </View>
@@ -250,9 +251,9 @@ export default function AppearanceScreen() {
 
       {/* ÍCONE DO APLICATIVO */}
       <View style={styles.section}>
-        <Text style={[styles.sectionTitle, { color: theme.text }]}>ÍCONE DO APLICATIVO</Text>
+        <Text style={[styles.sectionTitle, { color: theme.text }]}>{t('app_icon')}</Text>
         <Text style={[styles.iconDesc, { color: theme.textSecondary }]}>
-          Escolha um ícone para disfarçar o app na tela inicial. StashFlix é gratuito. Os disfarces requerem o Plano ULTRA.
+          {t('app_icon_desc')}
         </Text>
 
         <TouchableOpacity
@@ -265,7 +266,7 @@ export default function AppearanceScreen() {
         >
           <Ionicons name="apps" size={22} color="#FF0033" />
           <Text style={[styles.camoMenuBtnText, { color: theme.text }]}>
-            Abrir Menu Exclusivo &quot;Camuflagem Ícone&quot; [ULTRA]
+            {t('open_icon_camo')}
           </Text>
           <Ionicons name="arrow-forward" size={18} color="#FF0033" />
         </TouchableOpacity>
@@ -307,7 +308,7 @@ export default function AppearanceScreen() {
         <View style={styles.modalOverlay}>
           <View style={styles.modalCard}>
             <Text style={styles.modalTitle}>
-              AJUSTE DE COR ({currentEditingColor?.toUpperCase()})
+              {currentEditingColor?.toUpperCase()}
             </Text>
 
             <View style={styles.swatchesWrap}>
@@ -346,15 +347,11 @@ export default function AppearanceScreen() {
               })}
             </View>
 
-            <Text style={styles.modalHint}>
-              Toque em uma cor para aplicar instantaneamente.
-            </Text>
-
             <TouchableOpacity
               style={styles.modalCancelBtn}
               onPress={() => setPickerVisible(false)}
             >
-              <Text style={styles.modalCancelText}>CANCELAR</Text>
+              <Text style={styles.modalCancelText}>{t('cancel')}</Text>
             </TouchableOpacity>
           </View>
         </View>
