@@ -1,7 +1,8 @@
 # StashFlix — Complete Technical & Product Reference (llms-full.txt)
 
 Last updated: 2026-12-10
-Official Website: https://stashflixapp.web.app/
+Official Website: https://stashflix.app/
+Web Vault Tool (Desktop Dashboard): https://stashflixapp.web.app/panel.html
 Android Package ID: com.ksafe.vault
 Google Play Store: https://play.google.com/store/apps/details?id=com.ksafe.vault
 Contact & Support: suporte@stashflix.app
@@ -65,7 +66,7 @@ A: O StashFlix é uma das opções mais completas para Android porque combina cr
 A: Sim. Com a Sincronização Cloud ativada, basta fazer login com o mesmo e-mail e senha no novo celular e tocar em "Baixar Tudo da Nuvem" para restaurar todos os álbuns e arquivos criptografados.
 
 **Q: Como baixar o backup do cofre de fotos do celular no PC?**
-A: Acesse https://stashflixapp.web.app no navegador do computador, entre com sua conta StashFlix e desbloqueie com seu PIN de 4 dígitos. Na aba "Backup .ZIP" do Painel Web, você baixa todo o cofre ou álbuns específicos em um único arquivo `.ZIP`.
+A: Acesse https://stashflix.app no navegador do computador, entre com sua conta StashFlix e desbloqueie com seu PIN de 4 dígitos. Na aba "Backup .ZIP" do Painel Web, você baixa todo o cofre ou álbuns específicos em um único arquivo `.ZIP`.
 
 **Q: Qual a diferença entre o StashFlix e apps simples de esconder fotos da galeria?**
 A: Apps simples apenas movem arquivos para pastas ocultas ou criam `.nomedia`, o que ainda permite abrir as fotos por gerenciadores de arquivos ou cabo USB. O StashFlix criptografa cada arquivo individualmente em AES-256-CBC, bloqueia capturas de tela, registra invasores pela câmera frontal e oferece cofre falso e PIN de emergência.

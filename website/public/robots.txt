@@ -1,6 +1,6 @@
 # StashFlix — Robots & AI Search Crawler Policy
-# Website: https://stashflixapp.web.app
-# LLMs Guide: https://stashflixapp.web.app/llms.txt
+# Website: https://stashflix.app
+# LLMs Guide: https://stashflix.app/llms.txt
 
 User-agent: *
 Allow: /
@@ -47,4 +47,4 @@ User-agent: Applebot
 Allow: /
 Disallow: /panel.html
 
-Sitemap: https://stashflixapp.web.app/sitemap.xml
+Sitemap: https://stashflix.app/sitemap.xml

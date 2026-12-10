@@ -407,10 +407,10 @@ export default function PaywallScreen() {
 
         {/* Legal Links */}
         <View style={styles.legalRow}>
-          <TouchableOpacity onPress={() => openLegalUrl('https://stashflixapp.web.app/terms.html')}>
+          <TouchableOpacity onPress={() => openLegalUrl('https://stashflix.app/terms.html')}>
             <Text style={styles.legalText}>Termos de Uso</Text>
           </TouchableOpacity>
-          <TouchableOpacity onPress={() => openLegalUrl('https://stashflixapp.web.app/privacy.html')}>
+          <TouchableOpacity onPress={() => openLegalUrl('https://stashflix.app/privacy.html')}>
             <Text style={styles.legalText}>Política de Privacidade</Text>
           </TouchableOpacity>
         </View>

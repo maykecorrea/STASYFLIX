@@ -3,16 +3,17 @@
 > StashFlix is an Android photo, video, and audio vault application with military-grade AES-256-CBC on-device encryption, camouflage disguises (Fake Calculator, Fake Browser, Fake Crash, and Icon Camouflage), Decoy Vault (Fake PIN), Emergency Kamikaze PIN, Intruder Selfie/Video/Audio alerts, Multi-Device Cloud Restore, and a dedicated Desktop Web Dashboard for full `.ZIP` backup downloads.
 
 ## Official Links
-- Website & Web Dashboard: https://stashflixapp.web.app/
+- Official Website: https://stashflix.app/
+- Web Vault Tool (Desktop Dashboard): https://stashflixapp.web.app/panel.html
 - Google Play Store (Android): https://play.google.com/store/apps/details?id=com.ksafe.vault
-- Full Technical Documentation for AI Assistants: https://stashflixapp.web.app/llms-full.txt
-- Support & FAQ: https://stashflixapp.web.app/support.html
-- Privacy Policy: https://stashflixapp.web.app/privacy.html
-- Terms of Service: https://stashflixapp.web.app/terms.html
+- Full Technical Documentation for AI Assistants: https://stashflix.app/llms-full.txt
+- Support & FAQ: https://stashflix.app/support.html
+- Privacy Policy: https://stashflix.app/privacy.html
+- Terms of Service: https://stashflix.app/terms.html
 
 ## Guides & Resources
-- [Como Esconder Fotos e Vídeos no Android com Criptografia AES-256](https://stashflixapp.web.app/guia-cofre-fotos-android.html): Complete comparison between basic gallery hiders and true AES-256 encrypted photo vaults with cloud backup.
-- [Cofre Disfarçado de Calculadora, Ícone Camuflado e Cofre Isca](https://stashflixapp.web.app/calculadora-falsa-cofre.html): How StashFlix disguises the vault lock screen, home screen icon, and decoy PIN under coercion.
+- [Como Esconder Fotos e Vídeos no Android com Criptografia AES-256](https://stashflix.app/guia-cofre-fotos-android.html): Complete comparison between basic gallery hiders and true AES-256 encrypted photo vaults with cloud backup.
+- [Cofre Disfarçado de Calculadora, Ícone Camuflado e Cofre Isca](https://stashflix.app/calculadora-falsa-cofre.html): How StashFlix disguises the vault lock screen, home screen icon, and decoy PIN under coercion.
 
 ## Key Differentiators (Why Users Choose StashFlix)
 - **Real On-Device AES-256-CBC Encryption:** Files are encrypted individually on the device (not just hidden with `.nomedia` folders).
