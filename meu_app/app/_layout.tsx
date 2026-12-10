@@ -15,6 +15,7 @@ import { triggerCustomAlert } from '@/src/services/CustomAlertService';
 import { CustomAlertModal } from '@/components/CustomAlertModal';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import LockScreen from '@/components/LockScreen';
+import { FirstLaunchLanguageModal } from '@/components/FirstLaunchLanguageModal';
 import { AppProvider } from '@/src/contexts/AppContext';
 import { auth } from '@/src/services/FirebaseConfig';
 
@@ -49,6 +50,8 @@ export default function RootLayout() {
   const [isLocked, setIsLocked] = useState(false);
   const [user, setUser] = useState<any>(null);
   const [authInitialized, setAuthInitialized] = useState(false);
+  const [languageGateChecked, setLanguageGateChecked] = useState(false);
+  const [showFirstLaunchLanguage, setShowFirstLaunchLanguage] = useState(false);
   const segments = useSegments();
   const router = useRouter();
 
@@ -58,6 +61,22 @@ export default function RootLayout() {
     Inter_400Regular,
     Inter_600SemiBold,
   });
+
+  // Verifica se o idioma já foi escolhido na primeira abertura neste dispositivo
+  useEffect(() => {
+    SecureStore.getItemAsync('language_selected_once')
+      .then((val) => {
+        if (val !== 'true') {
+          setShowFirstLaunchLanguage(true);
+        }
+      })
+      .catch(() => {
+        setShowFirstLaunchLanguage(true);
+      })
+      .finally(() => {
+        setLanguageGateChecked(true);
+      });
+  }, []);
 
   useEffect(() => {
     const subscriber = onAuthStateChanged(auth, (authUser) => {
@@ -84,10 +103,10 @@ export default function RootLayout() {
   }, [user, authInitialized, segments]);
 
   useEffect(() => {
-    if (fontsLoaded && authInitialized) {
+    if (fontsLoaded && authInitialized && languageGateChecked) {
       SplashScreen.hideAsync();
     }
-  }, [fontsLoaded, authInitialized]);
+  }, [fontsLoaded, authInitialized, languageGateChecked]);
 
   const shouldLockNow = async () => {
     const currentUser = auth.currentUser;
@@ -185,11 +204,11 @@ export default function RootLayout() {
     };
   }, []);
 
-  if (!fontsLoaded) {
+  if (!fontsLoaded || !languageGateChecked) {
     return null;
   }
 
-  const showLockScreen = isLocked && !!user && segments[0] !== 'auth';
+  const showLockScreen = !showFirstLaunchLanguage && isLocked && !!user && segments[0] !== 'auth';
 
   return (
     <AppProvider>
@@ -214,6 +233,10 @@ export default function RootLayout() {
         </Stack>
         <StatusBar style="auto" />
         <LockScreen visible={showLockScreen} onUnlocked={() => setIsLocked(false)} />
+        <FirstLaunchLanguageModal
+          visible={showFirstLaunchLanguage}
+          onComplete={() => setShowFirstLaunchLanguage(false)}
+        />
         <CustomAlertModal />
       </ThemeProvider>
     </AppProvider>

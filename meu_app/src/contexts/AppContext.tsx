@@ -173,7 +173,11 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
             if (prefs.app_color_scheme) setColorSchemeState(prefs.app_color_scheme);
             if (prefs.disguise_mode) setDisguiseModeState(prefs.disguise_mode);
             if (prefs.user_plan) setUserPlanState(prefs.user_plan);
-            if (prefs.app_language === 'auto' || (prefs.app_language && prefs.app_language in LANGUAGE_MAP)) {
+            const localLangChosen = await SecureStore.getItemAsync('language_selected_once');
+            if (
+              localLangChosen !== 'true' &&
+              (prefs.app_language === 'auto' || (prefs.app_language && prefs.app_language in LANGUAGE_MAP))
+            ) {
               setLanguagePreferenceState(prefs.app_language as LanguagePreference);
             }
           }

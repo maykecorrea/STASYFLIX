@@ -7,6 +7,7 @@ import { auth } from '@/src/services/FirebaseConfig';
 import * as ImagePicker from 'expo-image-picker';
 import * as FileSystem from 'expo-file-system/legacy';
 import { useAppContext } from '@/src/contexts/AppContext';
+import { LANGUAGE_MAP } from '@/src/i18n';
 import * as ScreenCapture from 'expo-screen-capture';
 import { syncSettingsToCloud } from '@/src/services/FirebaseDB';
 import * as ImageManipulator from 'expo-image-manipulator';
@@ -17,7 +18,8 @@ import Animated, { useSharedValue, useAnimatedStyle, withRepeat, withTiming, Eas
 export default function SettingsScreen() {
   const router = useRouter();
   const params = useLocalSearchParams();
-  const { userPlan, setUserPlan, activePalette: theme } = useAppContext();
+  const { userPlan, setUserPlan, activePalette: theme, language, t } = useAppContext();
+  const currentLangItem = LANGUAGE_MAP[language];
   
   const [cloudSync, setCloudSync] = useState(false);
   const [breakInAlerts, setBreakInAlerts] = useState(true);
@@ -537,6 +539,38 @@ export default function SettingsScreen() {
       <Text style={[styles.sectionHeader, { color: theme.textSecondary }]}>{"// 02. PRIVACIDADE & PROTOCOLOS"}</Text>
       <View style={[styles.sectionCard, { backgroundColor: theme.surface + '80', borderColor: theme.border + '33' }]}>
         
+        {/* Idioma do Aplicativo */}
+        <Pressable
+          style={({ pressed }) => [
+            styles.optionClickableRow,
+            { backgroundColor: pressed ? theme.surfaceHighlight + '40' : 'transparent' },
+          ]}
+          onPress={() => router.push('/(drawer)/language')}
+        >
+          <View style={[styles.optionLeft, { flexDirection: 'row', alignItems: 'center', gap: 12 }]}>
+            <Image
+              source={currentLangItem.flag}
+              style={{
+                width: 30,
+                height: 20,
+                borderRadius: 4,
+                borderWidth: 1,
+                borderColor: 'rgba(255,255,255,0.2)',
+              }}
+              resizeMode="cover"
+            />
+            <View style={styles.textWrapper}>
+              <Text style={[styles.optionText, { color: theme.text }]}>{t('app_language')}</Text>
+              <Text style={[styles.optionDesc, { color: theme.textSecondary, opacity: 0.7 }]}>
+                {currentLangItem.nativeName} · {currentLangItem.regionLabel}
+              </Text>
+            </View>
+          </View>
+          <Ionicons name="chevron-forward" size={18} color={theme.textSecondary} />
+        </Pressable>
+
+        <View style={[styles.divider, { backgroundColor: theme.border + '33' }]} />
+
         {/* Alertas de Invasão */}
         <View style={styles.optionRow}>
           <View style={styles.optionLeft}>

@@ -192,7 +192,9 @@ export const loadSettingsFromCloud = async () => {
         prefs.user_plan = denormalizePlanTier(data.planTier);
       }
 
+      const localLangChosen = await SecureStore.getItemAsync('language_selected_once');
       for (const [key, val] of Object.entries(prefs)) {
+        if (key === 'app_language' && localLangChosen === 'true') continue;
         if (SAFE_PREF_KEYS.includes(key) && val !== null && typeof val === 'string') {
           await SecureStore.setItemAsync(key, val);
         }

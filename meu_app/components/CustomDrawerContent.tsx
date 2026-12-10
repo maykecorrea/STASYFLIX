@@ -241,7 +241,7 @@ export function CustomDrawerContent(props: any) {
       </View>
 
       {/* Version Footer */}
-      <Text style={[styles.versionText, { color: theme.textSecondary }]}>v1.0.7</Text>
+      <Text style={[styles.versionText, { color: theme.textSecondary }]}>v1.0.8</Text>
     </DrawerContentScrollView>
   );
 }
