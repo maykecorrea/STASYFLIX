@@ -6,8 +6,11 @@ import {
 } from 'firebase/auth';
 import { ref as dbRef, update } from 'firebase/database';
 import { auth, rtdb, getFriendlyAuthError } from './firebase.js';
+import { initWebI18n, t } from './i18n.js';
 
 document.addEventListener('DOMContentLoaded', () => {
+  initWebI18n();
+
   const yearEl = document.getElementById('year');
   if (yearEl) {
     yearEl.textContent = String(new Date().getFullYear());
@@ -45,6 +48,35 @@ document.addEventListener('DOMContentLoaded', () => {
   const alreadyLoggedEmail = document.getElementById('already-logged-email');
   const authFormsContainer = document.getElementById('auth-forms-container');
 
+  let currentAuthUser = null;
+
+  function syncDynamicCtas() {
+    if (currentAuthUser) {
+      if (navPanelBtn) {
+        navPanelBtn.textContent = t('nav_open_panel');
+        navPanelBtn.setAttribute('href', '/panel.html');
+      }
+      if (heroPanelBtn) {
+        heroPanelBtn.textContent = t('hero_cta_logged');
+        heroPanelBtn.setAttribute('href', '/panel.html');
+      }
+    } else {
+      if (navPanelBtn) {
+        navPanelBtn.textContent = t('nav_access');
+        navPanelBtn.setAttribute('href', '#acesso');
+      }
+      if (heroPanelBtn) {
+        heroPanelBtn.textContent = t('hero_cta');
+        heroPanelBtn.setAttribute('href', '#acesso');
+      }
+    }
+    if (togglePwdBtn && passwordInput) {
+      togglePwdBtn.textContent = passwordInput.type === 'password' ? t('auth_show') : t('auth_hide');
+    }
+  }
+
+  window.addEventListener('stashflix:langchange', syncDynamicCtas);
+
   function showFeedback(msg, type = 'error') {
     if (!authMessage) return;
     authMessage.textContent = msg;
@@ -79,7 +111,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!passwordInput) return;
     const isHidden = passwordInput.type === 'password';
     passwordInput.type = isHidden ? 'text' : 'password';
-    togglePwdBtn.textContent = isHidden ? 'Ocultar' : 'Mostrar';
+    togglePwdBtn.textContent = isHidden ? t('auth_hide') : t('auth_show');
   });
 
   openForgotBtn?.addEventListener('click', () => {
@@ -107,19 +139,19 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     sendResetBtn.disabled = true;
-    sendResetBtn.textContent = 'Enviando...';
+    sendResetBtn.textContent = '...';
     try {
       await sendPasswordResetEmail(auth, email);
       switchAuthTab('login');
       showFeedback(
-        `Link de recuperação enviado para ${email}. Verifique sua caixa de entrada e spam.`,
+        `Link de recuperação enviado para ${email}.`,
         'success'
       );
     } catch (err) {
       showFeedback(getFriendlyAuthError(err), 'error');
     } finally {
       sendResetBtn.disabled = false;
-      sendResetBtn.textContent = 'Enviar link de recuperação';
+      sendResetBtn.textContent = t('auth_send_reset');
     }
   });
 
@@ -137,18 +169,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
     hideFeedback();
     loginBtn.disabled = true;
-    loginBtn.textContent = 'Autenticando...';
+    loginBtn.textContent = '...';
     redirectingOnSubmit = true;
 
     try {
       await signInWithEmailAndPassword(auth, email, password);
-      showFeedback('Login confirmado! Redirecionando para o Painel...', 'success');
+      showFeedback('OK', 'success');
       window.location.href = '/panel.html';
     } catch (err) {
       redirectingOnSubmit = false;
       showFeedback(getFriendlyAuthError(err), 'error');
       loginBtn.disabled = false;
-      loginBtn.textContent = 'Iniciar Sessão';
+      loginBtn.textContent = t('auth_login_btn');
     }
   });
 
@@ -173,7 +205,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     hideFeedback();
     registerBtn.disabled = true;
-    registerBtn.textContent = 'Criando conta...';
+    registerBtn.textContent = '...';
     redirectingOnSubmit = true;
 
     try {
@@ -191,38 +223,25 @@ document.addEventListener('DOMContentLoaded', () => {
           },
         });
       } catch {}
-      showFeedback('Conta criada! Redirecionando para o Painel...', 'success');
+      showFeedback('OK', 'success');
       window.location.href = '/panel.html';
     } catch (err) {
       redirectingOnSubmit = false;
       showFeedback(getFriendlyAuthError(err), 'error');
       registerBtn.disabled = false;
-      registerBtn.textContent = 'Criar Conta';
+      registerBtn.textContent = t('auth_reg_btn');
     }
   });
 
   onAuthStateChanged(auth, (user) => {
+    currentAuthUser = user || null;
     if (user && !redirectingOnSubmit) {
-      if (navPanelBtn) {
-        navPanelBtn.textContent = 'Abrir Meu Painel →';
-        navPanelBtn.setAttribute('href', '/panel.html');
-      }
-      if (heroPanelBtn) {
-        heroPanelBtn.textContent = 'ACESSAR MEU PAINEL →';
-        heroPanelBtn.setAttribute('href', '/panel.html');
-      }
+      syncDynamicCtas();
       if (authFormsContainer) authFormsContainer.hidden = true;
       if (alreadyLoggedBox) alreadyLoggedBox.hidden = false;
       if (alreadyLoggedEmail) alreadyLoggedEmail.textContent = user.email || user.uid;
     } else if (!user) {
-      if (navPanelBtn) {
-        navPanelBtn.textContent = 'Acessar Cofre';
-        navPanelBtn.setAttribute('href', '#acesso');
-      }
-      if (heroPanelBtn) {
-        heroPanelBtn.textContent = 'ENTRAR NO COFRE WEB';
-        heroPanelBtn.setAttribute('href', '#acesso');
-      }
+      syncDynamicCtas();
       if (alreadyLoggedBox) alreadyLoggedBox.hidden = true;
       if (authFormsContainer) authFormsContainer.hidden = false;
     }

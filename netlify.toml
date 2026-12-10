@@ -60,6 +60,15 @@
   [headers.values]
     Cache-Control = "public, max-age=2592000"
 
+[[headers]]
+  for = "/flags/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[edge_functions]]
+  path = "/api/geo"
+  function = "geo"
+
 [[redirects]]
   from = "/exclusaodedados.html"
   to = "/exclusaodeconta.html"

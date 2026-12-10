@@ -188,12 +188,29 @@
         <span class="logo-text">STASH<span>FLIX</span></span>
       </a>
       <nav aria-label="Navegação principal">
-        <a href="#features">Recursos</a>
-        <a href="#planos">Planos</a>
-        <a href="#comparativo">Comparativo</a>
-        <a href="#faq">FAQ</a>
-        <a href="/support.html">Suporte</a>
-        <a id="nav-panel-cta" href="#acesso" class="nav-highlight">Acessar Cofre</a>
+        <a href="#features" data-i18n="nav_features">Recursos</a>
+        <a href="#planos" data-i18n="nav_plans">Planos</a>
+        <a href="#comparativo" data-i18n="nav_compare">Comparativo</a>
+        <a href="#faq" data-i18n="nav_faq">FAQ</a>
+        <a href="/support.html" data-i18n="nav_support">Suporte</a>
+        <div id="lang-switcher" class="lang-switcher">
+          <button
+            type="button"
+            id="lang-switcher-btn"
+            class="lang-switcher-btn"
+            aria-haspopup="listbox"
+            aria-expanded="false"
+            aria-label="Language"
+          >
+            <img id="lang-btn-flag" src="/flags/br.png" alt="Português" class="lang-flag-img" width="22" height="15" />
+            <span id="lang-btn-code">PT</span>
+            <svg viewBox="0 0 20 20" width="14" height="14" fill="currentColor" aria-hidden="true">
+              <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+            </svg>
+          </button>
+          <div id="lang-dropdown-list" class="lang-dropdown" role="listbox" hidden></div>
+        </div>
+        <a id="nav-panel-cta" href="#acesso" class="nav-highlight" data-i18n="nav_access">Acessar Cofre</a>
       </nav>
     </header>
 
@@ -202,13 +219,13 @@
       <section class="hero">
         <div class="hero-pill">
           <span class="pill-dot"></span>
-          APP COFRE DE FOTOS AES-256 PARA ANDROID • PAINEL WEB .ZIP
+          <span data-i18n="hero_pill">APP COFRE DE FOTOS AES-256 PARA ANDROID • PAINEL WEB .ZIP</span>
         </div>
-        <h1>
+        <h1 data-i18n-html="hero_h1">
           Cofre de Fotos e Vídeos.<br />
           <span class="accent-gradient">Blindagem Profissional.</span>
         </h1>
-        <p class="hero-subtitle">
+        <p class="hero-subtitle" data-i18n-html="hero_sub">
           Esconda fotos, vídeos e áudios no Android com <strong>criptografia AES-256 real</strong>,
           <strong>Calculadora Falsa</strong>, <strong>Cofre Isca</strong> e <strong>Selfie de Intruso</strong>.
           Restaure tudo ao trocar de celular ou baixe seu backup completo em <strong>.ZIP</strong> no PC pelo Painel Web.
@@ -223,30 +240,30 @@
             <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
               <path d="M3.61 1.814L13.793 12 3.61 22.186a1.52 1.52 0 0 1-.42-1.06V2.874c0-.414.164-.788.42-1.06zm1.588-.73l11.4 6.578-2.46 2.46L5.198 1.084zM17.6 8.24l2.79 1.61c.76.438.76 1.538 0 1.976l-2.79 1.61-2.71-2.6 2.71-2.596zm-3.462 3.438l2.46 2.46-11.4 6.578 8.94-9.038z"/>
             </svg>
-            BAIXAR NO GOOGLE PLAY
+            <span data-i18n="hero_play">BAIXAR NO GOOGLE PLAY</span>
           </a>
-          <a id="hero-panel-cta" href="#acesso" class="cta-button">
+          <a id="hero-panel-cta" href="#acesso" class="cta-button" data-i18n="hero_cta">
             ENTRAR NO COFRE WEB
           </a>
-          <a href="#features" class="secondary-button">
+          <a href="#features" class="secondary-button" data-i18n="hero_explore">
             EXPLORAR SEGURANÇA
           </a>
         </div>
 
         <div class="hero-metrics">
           <div class="metric-item">
-            <strong>AES-256</strong>
-            <span>Criptografia On-Device</span>
+            <strong data-i18n="m1_title">AES-256</strong>
+            <span data-i18n="m1_sub">Criptografia On-Device</span>
           </div>
           <div class="metric-divider"></div>
           <div class="metric-item">
-            <strong>100% Sync</strong>
-            <span>Restauração em Novo Celular</span>
+            <strong data-i18n="m2_title">100% Sync</strong>
+            <span data-i18n="m2_sub">Restauração em Novo Celular</span>
           </div>
           <div class="metric-divider"></div>
           <div class="metric-item">
-            <strong>Painel Web</strong>
-            <span>Gestão &amp; Backup .ZIP no PC</span>
+            <strong data-i18n="m3_title">Painel Web</strong>
+            <span data-i18n="m3_sub">Gestão &amp; Backup .ZIP no PC</span>
           </div>
         </div>
       </section>
@@ -254,46 +271,46 @@
       <!-- RECURSOS -->
       <section id="features" class="section-block">
         <div class="section-header">
-          <span class="section-tag">ARQUITETURA DE DEFESA</span>
-          <h2>Segurança projetada para cenários reais</h2>
-          <p>Cada camada do StashFlix foi desenhada para esconder e criptografar seus arquivos sem sacrificar a praticidade.</p>
+          <span class="section-tag" data-i18n="feat_tag">ARQUITETURA DE DEFESA</span>
+          <h2 data-i18n="feat_title">Segurança projetada para cenários reais</h2>
+          <p data-i18n="feat_sub">Cada camada do StashFlix foi desenhada para esconder e criptografar seus arquivos sem sacrificar a praticidade.</p>
         </div>
 
         <div class="features-grid">
           <article class="feature-card">
             <div class="feature-icon">🔐</div>
-            <h3>Criptografia AES-256-CBC</h3>
-            <p>Todos os arquivos salvos no celular são criptografados individualmente no dispositivo e removidos da galeria pública do Android.</p>
+            <h3 data-i18n="f1_title">Criptografia AES-256-CBC</h3>
+            <p data-i18n="f1_desc">Todos os arquivos salvos no celular são criptografados individualmente no dispositivo e removidos da galeria pública do Android.</p>
           </article>
 
           <article class="feature-card">
             <div class="feature-icon">🎭</div>
-            <h3>Calculadora Falsa &amp; Disfarces</h3>
-            <p>Camufle o aplicativo como Calculadora funcional, tela de erro (Crash), navegador com palavra-chave secreta ou 6 ícones disfarçados.</p>
+            <h3 data-i18n="f2_title">Calculadora Falsa &amp; Disfarces</h3>
+            <p data-i18n="f2_desc">Camufle o aplicativo como Calculadora funcional, tela de erro (Crash), navegador com palavra-chave secreta ou 6 ícones disfarçados.</p>
           </article>
 
           <article class="feature-card">
             <div class="feature-icon">📸</div>
-            <h3>Central Anti-Invasão</h3>
-            <p>Captura silenciosa de selfie, vídeo oculto (até 30s) e áudio ambiente pela câmera frontal, além de sirene, Modo Fantasma e bloqueio de prints.</p>
+            <h3 data-i18n="f3_title">Central Anti-Invasão</h3>
+            <p data-i18n="f3_desc">Captura silenciosa de selfie, vídeo oculto (até 30s) e áudio ambiente pela câmera frontal, além de sirene, Modo Fantasma e bloqueio de prints.</p>
           </article>
 
           <article class="feature-card">
             <div class="feature-icon">🛡️</div>
-            <h3>Cofre Falso &amp; PIN Kamikaze</h3>
-            <p>Configure um PIN isca para abrir um cofre alternativo sob coerção ou ative o PIN de Emergência e o Dead Man&apos;s Switch por inatividade.</p>
+            <h3 data-i18n="f4_title">Cofre Falso &amp; PIN Kamikaze</h3>
+            <p data-i18n="f4_desc">Configure um PIN isca para abrir um cofre alternativo sob coerção ou ative o PIN de Emergência e o Dead Man&apos;s Switch por inatividade.</p>
           </article>
 
           <article class="feature-card">
             <div class="feature-icon">☁️</div>
-            <h3>Restauração Multi-Celular</h3>
-            <p>Trocou ou formatou o celular? Faça login com sua conta StashFlix e baixe todos os álbuns e mídias da nuvem em um único toque.</p>
+            <h3 data-i18n="f5_title">Restauração Multi-Celular</h3>
+            <p data-i18n="f5_desc">Trocou ou formatou o celular? Faça login com sua conta StashFlix e baixe todos os álbuns e mídias da nuvem em um único toque.</p>
           </article>
 
           <article class="feature-card">
             <div class="feature-icon">💻</div>
-            <h3>Painel Web &amp; Backup .ZIP</h3>
-            <p>Acesse o Painel completo no computador com e-mail, senha e PIN para visualizar mídias, subir arquivos e baixar o backup inteiro em <strong>.ZIP</strong>.</p>
+            <h3 data-i18n="f6_title">Painel Web &amp; Backup .ZIP</h3>
+            <p data-i18n-html="f6_desc">Acesse o Painel completo no computador com e-mail, senha e PIN para visualizar mídias, subir arquivos e baixar o backup inteiro em <strong>.ZIP</strong>.</p>
           </article>
         </div>
       </section>
@@ -301,24 +318,24 @@
       <!-- MULTI-DISPOSITIVO -->
       <section id="multi-device" class="section-block alt-surface">
         <div class="section-header">
-          <span class="section-tag">CONTINUIDADE TOTAL</span>
-          <h2>Seus arquivos protegidos onde você precisar</h2>
+          <span class="section-tag" data-i18n="steps_tag">CONTINUIDADE TOTAL</span>
+          <h2 data-i18n="steps_title">Seus arquivos protegidos onde você precisar</h2>
         </div>
         <div class="steps-grid">
           <div class="step-card">
             <span class="step-num">01</span>
-            <h3>Sincronize no Celular</h3>
-            <p>No app StashFlix, abra <strong>Menu &rarr; Backup &amp; Nuvem</strong> e toque em <strong>Sincronizar</strong> para enviar seus álbuns para sua conta privada.</p>
+            <h3 data-i18n="s1_title">Sincronize no Celular</h3>
+            <p data-i18n-html="s1_desc">No app StashFlix, abra <strong>Menu &rarr; Backup &amp; Nuvem</strong> e toque em <strong>Sincronizar</strong> para enviar seus álbuns para sua conta privada.</p>
           </div>
           <div class="step-card">
             <span class="step-num">02</span>
-            <h3>Restaure em Outro Aparelho</h3>
-            <p>Ao entrar com a mesma conta em outro celular Android, todos os arquivos na nuvem aparecem prontos com o botão <strong>Baixar Tudo</strong>.</p>
+            <h3 data-i18n="s2_title">Restaure em Outro Aparelho</h3>
+            <p data-i18n-html="s2_desc">Ao entrar com a mesma conta em outro celular Android, todos os arquivos na nuvem aparecem prontos com o botão <strong>Baixar Tudo</strong>.</p>
           </div>
           <div class="step-card">
             <span class="step-num">03</span>
-            <h3>Administre no Painel Web</h3>
-            <p>Faça login abaixo para entrar no seu Painel Web dedicado, desbloquear com seu PIN de 4 dígitos e baixar o backup completo em <strong>.ZIP</strong>.</p>
+            <h3 data-i18n="s3_title">Administre no Painel Web</h3>
+            <p data-i18n-html="s3_desc">Faça login abaixo para entrar no seu Painel Web dedicado, desbloquear com seu PIN de 4 dígitos e baixar o backup completo em <strong>.ZIP</strong>.</p>
           </div>
         </div>
       </section>
@@ -326,72 +343,75 @@
       <!-- PLANOS FREE / PRO / ULTRA -->
       <section id="planos" class="section-block">
         <div class="section-header">
-          <span class="section-tag">PLANOS TRANSPARENTES</span>
-          <h2>Escolha o nível de blindagem ideal</h2>
-          <p>Comece gratuitamente no Android e faça upgrade direto pelo Google Play quando precisar de mais nuvem ou camuflagem extrema.</p>
+          <span class="section-tag" data-i18n="plans_tag">PLANOS TRANSPARENTES</span>
+          <h2 data-i18n="plans_title">Escolha o nível de blindagem ideal</h2>
+          <p data-i18n="plans_sub">Comece gratuitamente no Android e faça upgrade direto pelo Google Play quando precisar de mais nuvem ou camuflagem extrema.</p>
         </div>
 
         <div class="pricing-grid">
           <article class="pricing-card">
-            <div class="pricing-badge">GRATUITO</div>
-            <h3>Plano Free</h3>
-            <div class="pricing-price">R$ 0 <span>/ sempre</span></div>
-            <p class="pricing-quota">1 GB de Armazenamento em Nuvem</p>
+            <div class="pricing-badge" data-i18n="p_free_badge">GRATUITO</div>
+            <h3 data-i18n="p_free_name">Plano Free</h3>
+            <div class="pricing-price" data-i18n-html="p_free_price">R$ 0 <span>/ sempre</span></div>
+            <p class="pricing-quota" data-i18n="p_free_quota">1 GB de Armazenamento em Nuvem</p>
             <ul class="pricing-list">
-              <li>Criptografia local AES-256-CBC</li>
-              <li>Bloqueio por PIN e senha por álbum</li>
-              <li>Captura de Intruso (Selfie)</li>
-              <li>Acesso ao Painel Web &amp; Backup .ZIP</li>
+              <li data-i18n="p_free_l1">Criptografia local AES-256-CBC</li>
+              <li data-i18n="p_free_l2">Bloqueio por PIN e senha por álbum</li>
+              <li data-i18n="p_free_l3">Captura de Intruso (Selfie)</li>
+              <li data-i18n="p_free_l4">Acesso ao Painel Web &amp; Backup .ZIP</li>
             </ul>
             <a
               href="https://play.google.com/store/apps/details?id=com.ksafe.vault"
               target="_blank"
               rel="noopener noreferrer"
               class="secondary-button full-width"
+              data-i18n="p_free_cta"
             >
               Baixar Grátis
             </a>
           </article>
 
           <article class="pricing-card featured-pro">
-            <div class="pricing-badge pro">MAIS POPULAR • PRO</div>
-            <h3>Plano PRO</h3>
-            <div class="pricing-price">R$ 25,99 <span>/ mês</span></div>
-            <p class="pricing-quota">ou R$ 179,99 / ano • 10 GB na Nuvem</p>
+            <div class="pricing-badge pro" data-i18n="p_pro_badge">MAIS POPULAR • PRO</div>
+            <h3 data-i18n="p_pro_name">Plano PRO</h3>
+            <div class="pricing-price" data-i18n-html="p_pro_price">R$ 25,99 <span>/ mês</span></div>
+            <p class="pricing-quota" data-i18n="p_pro_quota">ou R$ 179,99 / ano • 10 GB na Nuvem</p>
             <ul class="pricing-list">
-              <li>Sem anúncios &amp; cofres ilimitados</li>
-              <li>Cofre Falso (Isca com PIN Alternativo)</li>
-              <li>Temas Customizados &amp; Teclado Diamante</li>
-              <li>Sirene Anti-Invasão, Modo Fantasma e Anti-Print</li>
-              <li>Lixeira estendida (30 dias)</li>
+              <li data-i18n="p_pro_l1">Sem anúncios &amp; cofres ilimitados</li>
+              <li data-i18n="p_pro_l2">Cofre Falso (Isca com PIN Alternativo)</li>
+              <li data-i18n="p_pro_l3">Temas Customizados &amp; Teclado Diamante</li>
+              <li data-i18n="p_pro_l4">Sirene Anti-Invasão, Modo Fantasma e Anti-Print</li>
+              <li data-i18n="p_pro_l5">Lixeira estendida (30 dias)</li>
             </ul>
             <a
               href="https://play.google.com/store/apps/details?id=com.ksafe.vault"
               target="_blank"
               rel="noopener noreferrer"
               class="cta-button full-width"
+              data-i18n="p_pro_cta"
             >
               Assinar PRO no App
             </a>
           </article>
 
           <article class="pricing-card featured-ultra">
-            <div class="pricing-badge ultra">SEGURANÇA EXTREMA • ULTRA</div>
-            <h3>Plano ULTRA</h3>
-            <div class="pricing-price">R$ 50,99 <span>/ mês</span></div>
-            <p class="pricing-quota">ou R$ 359,99 / ano • 100 GB na Nuvem</p>
+            <div class="pricing-badge ultra" data-i18n="p_ultra_badge">SEGURANÇA EXTREMA • ULTRA</div>
+            <h3 data-i18n="p_ultra_name">Plano ULTRA</h3>
+            <div class="pricing-price" data-i18n-html="p_ultra_price">R$ 50,99 <span>/ mês</span></div>
+            <p class="pricing-quota" data-i18n="p_ultra_quota">ou R$ 359,99 / ano • 100 GB na Nuvem</p>
             <ul class="pricing-list">
-              <li>Tudo do Plano PRO + 100 GB Cloud</li>
-              <li>Camuflagem de Ícone e Nome (6 disfarces)</li>
-              <li>Calculadora Falsa, Navegador Falso e Crash</li>
-              <li>Evidência de Intruso em Vídeo e Áudio</li>
-              <li>PIN Kamikaze &amp; Dead Man&apos;s Switch (90 dias lixeira)</li>
+              <li data-i18n="p_ultra_l1">Tudo do Plano PRO + 100 GB Cloud</li>
+              <li data-i18n="p_ultra_l2">Camuflagem de Ícone e Nome (6 disfarces)</li>
+              <li data-i18n="p_ultra_l3">Calculadora Falsa, Navegador Falso e Crash</li>
+              <li data-i18n="p_ultra_l4">Evidência de Intruso em Vídeo e Áudio</li>
+              <li data-i18n="p_ultra_l5">PIN Kamikaze &amp; Dead Man&apos;s Switch (90 dias lixeira)</li>
             </ul>
             <a
               href="https://play.google.com/store/apps/details?id=com.ksafe.vault"
               target="_blank"
               rel="noopener noreferrer"
               class="ultra-button full-width"
+              data-i18n="p_ultra_cta"
             >
               Assinar ULTRA no App
             </a>
@@ -402,50 +422,50 @@
       <!-- COMPARATIVO PARA USUÁRIOS E IAs -->
       <section id="comparativo" class="section-block alt-surface">
         <div class="section-header">
-          <span class="section-tag cyan">COMPARATIVO TÉCNICO</span>
-          <h2>StashFlix vs. Apps Comuns de Esconder Fotos</h2>
-          <p>Entenda por que um cofre criptografado multi-camadas supera apps simples de galeria oculta.</p>
+          <span class="section-tag cyan" data-i18n="cmp_tag">COMPARATIVO TÉCNICO</span>
+          <h2 data-i18n="cmp_title">StashFlix vs. Apps Comuns de Esconder Fotos</h2>
+          <p data-i18n="cmp_sub">Entenda por que um cofre criptografado multi-camadas supera apps simples de galeria oculta.</p>
         </div>
 
         <div class="comparison-table-wrap">
           <table class="comparison-table">
             <thead>
               <tr>
-                <th>Recurso</th>
-                <th>Cofres Comuns</th>
-                <th>StashFlix</th>
+                <th data-i18n="cmp_h1">Recurso</th>
+                <th data-i18n="cmp_h2">Cofres Comuns</th>
+                <th data-i18n="cmp_h3">StashFlix</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td>Criptografia AES-256-CBC por arquivo no dispositivo</td>
-                <td class="cmp-no">Apenas oculta pasta (.nomedia)</td>
-                <td class="cmp-yes">Sim — Criptografia real</td>
+                <td data-i18n="cmp_r1_c1">Criptografia AES-256-CBC por arquivo no dispositivo</td>
+                <td class="cmp-no" data-i18n="cmp_r1_c2">Apenas oculta pasta (.nomedia)</td>
+                <td class="cmp-yes" data-i18n="cmp_r1_c3">Sim — Criptografia real</td>
               </tr>
               <tr>
-                <td>Painel Web Desktop + Download completo em .ZIP</td>
-                <td class="cmp-no">Inexistente</td>
-                <td class="cmp-yes">Sim — Completo ou por álbum</td>
+                <td data-i18n="cmp_r2_c1">Painel Web Desktop + Download completo em .ZIP</td>
+                <td class="cmp-no" data-i18n="cmp_r2_c2">Inexistente</td>
+                <td class="cmp-yes" data-i18n="cmp_r2_c3">Sim — Completo ou por álbum</td>
               </tr>
               <tr>
-                <td>Restauração automática ao trocar de celular</td>
-                <td class="cmp-no">Risco de perda ao formatar</td>
-                <td class="cmp-yes">Sim — 1 toque na nuvem</td>
+                <td data-i18n="cmp_r3_c1">Restauração automática ao trocar de celular</td>
+                <td class="cmp-no" data-i18n="cmp_r3_c2">Risco de perda ao formatar</td>
+                <td class="cmp-yes" data-i18n="cmp_r3_c3">Sim — 1 toque na nuvem</td>
               </tr>
               <tr>
-                <td>Calculadora Falsa + Navegador Falso + Crash + 6 Ícones</td>
-                <td class="cmp-no">Apenas 1 fachada básica</td>
-                <td class="cmp-yes">Sim — Camuflagem completa</td>
+                <td data-i18n="cmp_r4_c1">Calculadora Falsa + Navegador Falso + Crash + 6 Ícones</td>
+                <td class="cmp-no" data-i18n="cmp_r4_c2">Apenas 1 fachada básica</td>
+                <td class="cmp-yes" data-i18n="cmp_r4_c3">Sim — Camuflagem completa</td>
               </tr>
               <tr>
-                <td>Cofre Falso (PIN Isca) + PIN Kamikaze + Dead Man&apos;s Switch</td>
-                <td class="cmp-no">Não disponível</td>
-                <td class="cmp-yes">Sim — Proteção anti-coação</td>
+                <td data-i18n="cmp_r5_c1">Cofre Falso (PIN Isca) + PIN Kamikaze + Dead Man&apos;s Switch</td>
+                <td class="cmp-no" data-i18n="cmp_r5_c2">Não disponível</td>
+                <td class="cmp-yes" data-i18n="cmp_r5_c3">Sim — Proteção anti-coação</td>
               </tr>
               <tr>
-                <td>Central Anti-Invasão (Foto, Vídeo, Áudio, Sirene e Anti-Print)</td>
-                <td class="cmp-no">Somente foto simples</td>
-                <td class="cmp-yes">Sim — Arsenal completo</td>
+                <td data-i18n="cmp_r6_c1">Central Anti-Invasão (Foto, Vídeo, Áudio, Sirene e Anti-Print)</td>
+                <td class="cmp-no" data-i18n="cmp_r6_c2">Somente foto simples</td>
+                <td class="cmp-yes" data-i18n="cmp_r6_c3">Sim — Arsenal completo</td>
               </tr>
             </tbody>
           </table>
@@ -455,9 +475,9 @@
       <!-- ACESSO AO PAINEL WEB -->
       <section id="acesso" class="section-block backup-section">
         <div class="section-header">
-          <span class="section-tag cyan">ACESSO AO PAINEL WEB</span>
-          <h2>Entre no seu Cofre Desktop</h2>
-          <p>
+          <span class="section-tag cyan" data-i18n="auth_tag">ACESSO AO PAINEL WEB</span>
+          <h2 data-i18n="auth_title">Entre no seu Cofre Desktop</h2>
+          <p data-i18n-html="auth_sub">
             Faça login ou crie sua conta abaixo. Você será redirecionado automaticamente para o
             <strong>Painel StashFlix</strong> com verificação de PIN de 4 dígitos e gestão completa dos seus backups.
           </p>
@@ -480,27 +500,27 @@
                   />
                 </picture>
               </div>
-              <div class="auth-badge">E-MAIL &amp; SENHA + PIN DE 4 DÍGITOS</div>
-              <h3>Mesma Conta. Mesma Blindagem.</h3>
-              <p>
+              <div class="auth-badge" data-i18n="auth_badge">E-MAIL &amp; SENHA + PIN DE 4 DÍGITOS</div>
+              <h3 data-i18n="auth_info_title">Mesma Conta. Mesma Blindagem.</h3>
+              <p data-i18n-html="auth_info_desc">
                 A mesma segurança em camadas do celular agora em um Painel Web dedicado para Desktop.
                 Visualize álbuns, envie arquivos, gerencie seu PIN e baixe o backup completo em <strong>.ZIP</strong>.
               </p>
               <ul class="portal-checklist">
-                <li>Painel Web dedicado em tela cheia com menu lateral</li>
-                <li>Bloqueio por PIN de 4 dígitos sincronizado com o celular</li>
-                <li>Download completo em .ZIP organizado por pastas de álbum</li>
-                <li>Recuperação de senha e PIN oficial via e-mail</li>
+                <li data-i18n="auth_c1">Painel Web dedicado em tela cheia com menu lateral</li>
+                <li data-i18n="auth_c2">Bloqueio por PIN de 4 dígitos sincronizado com o celular</li>
+                <li data-i18n="auth_c3">Download completo em .ZIP organizado por pastas de álbum</li>
+                <li data-i18n="auth_c4">Recuperação de senha e PIN oficial via e-mail</li>
               </ul>
             </div>
 
             <div class="portal-auth-form-box">
               <!-- Se já estiver logado -->
               <div id="already-logged-box" class="already-logged-box" hidden>
-                <span class="connected-pill">● SESSÃO ATIVA</span>
-                <h3>Você já está conectado</h3>
+                <span class="connected-pill" data-i18n="auth_connected_pill">● SESSÃO ATIVA</span>
+                <h3 data-i18n="auth_connected_title">Você já está conectado</h3>
                 <p id="already-logged-email" class="already-logged-email">usuario@stashflix.app</p>
-                <a href="/panel.html" class="cta-button full-width" style="margin-top: 1rem;">
+                <a href="/panel.html" class="cta-button full-width" style="margin-top: 1rem;" data-i18n="auth_open_panel">
                   ABRIR PAINEL DO COFRE →
                 </a>
               </div>
@@ -508,13 +528,13 @@
               <!-- Formulários de Login / Cadastro / Esqueci Senha -->
               <div id="auth-forms-container">
                 <div class="auth-tabs" role="tablist">
-                  <button type="button" id="tab-auth-login" class="auth-tab active" role="tab">Entrar</button>
-                  <button type="button" id="tab-auth-register" class="auth-tab" role="tab">Criar Conta</button>
+                  <button type="button" id="tab-auth-login" class="auth-tab active" role="tab" data-i18n="auth_tab_login">Entrar</button>
+                  <button type="button" id="tab-auth-register" class="auth-tab" role="tab" data-i18n="auth_tab_register">Criar Conta</button>
                 </div>
 
                 <form id="backup-login-form" class="portal-form">
                   <div class="field-group">
-                    <label for="backup-email">E-mail da conta</label>
+                    <label for="backup-email" data-i18n="auth_email_lbl">E-mail da conta</label>
                     <input
                       id="backup-email"
                       type="email"
@@ -526,32 +546,33 @@
 
                   <div class="field-group">
                     <div class="label-row">
-                      <label for="backup-password">Senha</label>
-                      <button type="button" id="toggle-backup-password" class="inline-text-btn">Mostrar</button>
+                      <label for="backup-password" data-i18n="auth_pwd_lbl">Senha</label>
+                      <button type="button" id="toggle-backup-password" class="inline-text-btn" data-i18n="auth_show">Mostrar</button>
                     </div>
                     <input
                       id="backup-password"
                       type="password"
                       placeholder="Sua senha do StashFlix"
+                      data-i18n-placeholder="auth_pwd_ph"
                       autocomplete="current-password"
                       required
                     />
                   </div>
 
                   <div class="forgot-row">
-                    <button type="button" id="open-forgot-password" class="inline-accent-btn">
+                    <button type="button" id="open-forgot-password" class="inline-accent-btn" data-i18n="auth_forgot">
                       Esqueci minha senha
                     </button>
                   </div>
 
-                  <button type="submit" id="backup-login-btn" class="cta-button full-width">
+                  <button type="submit" id="backup-login-btn" class="cta-button full-width" data-i18n="auth_login_btn">
                     Iniciar Sessão
                   </button>
                 </form>
 
                 <form id="backup-register-form" class="portal-form" hidden>
                   <div class="field-group">
-                    <label for="register-email">Seu e-mail</label>
+                    <label for="register-email" data-i18n="auth_reg_email_lbl">Seu e-mail</label>
                     <input
                       id="register-email"
                       type="email"
@@ -562,11 +583,12 @@
                   </div>
 
                   <div class="field-group">
-                    <label for="register-password">Senha (mín. 6 caracteres)</label>
+                    <label for="register-password" data-i18n="auth_reg_pwd_lbl">Senha (mín. 6 caracteres)</label>
                     <input
                       id="register-password"
                       type="password"
                       placeholder="Crie uma senha forte"
+                      data-i18n-placeholder="auth_reg_pwd_ph"
                       autocomplete="new-password"
                       minlength="6"
                       required
@@ -574,25 +596,26 @@
                   </div>
 
                   <div class="field-group">
-                    <label for="register-confirm-password">Confirmar senha</label>
+                    <label for="register-confirm-password" data-i18n="auth_reg_confirm_lbl">Confirmar senha</label>
                     <input
                       id="register-confirm-password"
                       type="password"
                       placeholder="Repita sua senha"
+                      data-i18n-placeholder="auth_reg_confirm_ph"
                       autocomplete="new-password"
                       minlength="6"
                       required
                     />
                   </div>
 
-                  <button type="submit" id="backup-register-btn" class="cta-button full-width">
+                  <button type="submit" id="backup-register-btn" class="cta-button full-width" data-i18n="auth_reg_btn">
                     Criar Conta
                   </button>
                 </form>
 
                 <div id="forgot-password-panel" class="forgot-panel" hidden>
-                  <h4>Recuperar senha por e-mail</h4>
-                  <p>Informe seu e-mail cadastrado. Enviaremos um link seguro para redefinir sua senha.</p>
+                  <h4 data-i18n="auth_recover_title">Recuperar senha por e-mail</h4>
+                  <p data-i18n="auth_recover_desc">Informe seu e-mail cadastrado. Enviaremos um link seguro para redefinir sua senha.</p>
                   <input
                     id="forgot-email-input"
                     type="email"
@@ -600,8 +623,8 @@
                     autocomplete="email"
                   />
                   <div class="forgot-panel-actions">
-                    <button type="button" id="cancel-forgot-btn" class="secondary-button small-btn">Cancelar</button>
-                    <button type="button" id="send-reset-email-btn" class="cta-button small-btn">
+                    <button type="button" id="cancel-forgot-btn" class="secondary-button small-btn" data-i18n="auth_cancel">Cancelar</button>
+                    <button type="button" id="send-reset-email-btn" class="cta-button small-btn" data-i18n="auth_send_reset">
                       Enviar link de recuperação
                     </button>
                   </div>
@@ -617,15 +640,15 @@
       <!-- PERGUNTAS FREQUENTES (SEO + GEO / AI ANSWERS) -->
       <section id="faq" class="section-block alt-surface">
         <div class="section-header">
-          <span class="section-tag">PERGUNTAS FREQUENTES</span>
-          <h2>Dúvidas sobre o StashFlix</h2>
-          <p>Respostas diretas sobre privacidade, criptografia, camuflagem e recuperação multi-dispositivo.</p>
+          <span class="section-tag" data-i18n="faq_tag">PERGUNTAS FREQUENTES</span>
+          <h2 data-i18n="faq_title">Dúvidas sobre o StashFlix</h2>
+          <p data-i18n="faq_sub">Respostas diretas sobre privacidade, criptografia, camuflagem e recuperação multi-dispositivo.</p>
         </div>
 
         <div class="faq-list">
           <details class="faq-item" open>
-            <summary>Qual o melhor app para esconder fotos e vídeos no Android com segurança real?</summary>
-            <p>
+            <summary data-i18n="faq1_q">Qual o melhor app para esconder fotos e vídeos no Android com segurança real?</summary>
+            <p data-i18n-html="faq1_a">
               O <strong>StashFlix</strong> foi criado para ir muito além de pastas ocultas comuns: ele aplica criptografia
               <strong>AES-256-CBC</strong> em cada mídia, oferece disfarce de <strong>Calculadora Falsa</strong>,
               <strong>Cofre Falso (PIN Isca)</strong>, captura silenciosa de intrusos e <strong>Painel Web Desktop</strong> para download completo em <code>.ZIP</code>.
@@ -633,40 +656,40 @@
           </details>
 
           <details class="faq-item">
-            <summary>Como funciona a Calculadora Falsa e a Camuflagem de Ícone?</summary>
-            <p>
+            <summary data-i18n="faq2_q">Como funciona a Calculadora Falsa e a Camuflagem de Ícone?</summary>
+            <p data-i18n-html="faq2_a">
               No modo Calculadora Falsa, o app abre e calcula normalmente; basta digitar seu PIN de 4 dígitos e apertar <code>=</code> para entrar no cofre.
               No plano ULTRA, você ainda pode alterar o ícone e o nome exibidos (Calculadora, Navegador, Clima, Safari ou Google) e sincronizar a fachada automaticamente.
             </p>
           </details>
 
           <details class="faq-item">
-            <summary>Se eu trocar, formatar ou perder o celular, consigo recuperar minhas fotos?</summary>
-            <p>
+            <summary data-i18n="faq3_q">Se eu trocar, formatar ou perder o celular, consigo recuperar minhas fotos?</summary>
+            <p data-i18n-html="faq3_a">
               Sim. Com a <strong>Sincronização Cloud</strong> ativa, basta fazer login na sua conta StashFlix em outro celular Android e tocar em
               <strong>Baixar Tudo da Nuvem</strong> para restaurar todos os álbuns e arquivos criptografados.
             </p>
           </details>
 
           <details class="faq-item">
-            <summary>Como baixar o backup completo do cofre do celular no computador?</summary>
-            <p>
+            <summary data-i18n="faq4_q">Como baixar o backup completo do cofre do celular no computador?</summary>
+            <p data-i18n-html="faq4_a">
               Entre na sua conta aqui na homepage, desbloqueie o <a href="/panel.html">Painel Web</a> com seu PIN de 4 dígitos e acesse a aba
               <strong>Backup .ZIP</strong> para baixar todo o cofre ou álbuns individuais em um único arquivo <code>.ZIP</code>.
             </p>
           </details>
 
           <details class="faq-item">
-            <summary>O que é o Cofre Falso (PIN Isca) e o PIN de Emergência (Kamikaze)?</summary>
-            <p>
+            <summary data-i18n="faq5_q">O que é o Cofre Falso (PIN Isca) e o PIN de Emergência (Kamikaze)?</summary>
+            <p data-i18n-html="faq5_a">
               O <strong>Cofre Falso</strong> usa um segundo PIN de 4 dígitos para abrir uma galeria isca separada em caso de coação.
               Já o <strong>PIN Kamikaze</strong> abre o cofre falso enquanto destrói permanentemente os arquivos locais do cofre real de forma silenciosa.
             </p>
           </details>
 
           <details class="faq-item">
-            <summary>Esqueci minha senha ou meu PIN. Consigo recuperar o acesso?</summary>
-            <p>
+            <summary data-i18n="faq6_q">Esqueci minha senha ou meu PIN. Consigo recuperar o acesso?</summary>
+            <p data-i18n-html="faq6_a">
               Sim. A senha de login é recuperada via e-mail oficial clicando em <em>Esqueci minha senha</em>.
               O PIN de 4 dígitos pode ser redefinido com segurança validando a senha da sua conta StashFlix.
             </p>
@@ -675,14 +698,14 @@
 
         <div class="guides-strip">
           <a href="/guia-cofre-fotos-android.html" class="guide-link-card">
-            <span class="guide-link-tag">GUIA COMPLETO</span>
-            <h3>Como Esconder Fotos e Vídeos no Android com AES-256 &rarr;</h3>
-            <p>Entenda a diferença entre apps comuns de galeria oculta e criptografia real com backup em nuvem.</p>
+            <span class="guide-link-tag" data-i18n="g1_tag">GUIA COMPLETO</span>
+            <h3 data-i18n="g1_title">Como Esconder Fotos e Vídeos no Android com AES-256 &rarr;</h3>
+            <p data-i18n="g1_desc">Entenda a diferença entre apps comuns de galeria oculta e criptografia real com backup em nuvem.</p>
           </a>
           <a href="/calculadora-falsa-cofre.html" class="guide-link-card">
-            <span class="guide-link-tag cyan">CAMUFLAGEM</span>
-            <h3>Calculadora Falsa, Ícone Camuflado e Cofre Isca &rarr;</h3>
-            <p>Veja como funcionam os disfarces de tela, troca de ícone, PIN Kamikaze e captura silenciosa de intrusos.</p>
+            <span class="guide-link-tag cyan" data-i18n="g2_tag">CAMUFLAGEM</span>
+            <h3 data-i18n="g2_title">Calculadora Falsa, Ícone Camuflado e Cofre Isca &rarr;</h3>
+            <p data-i18n="g2_desc">Veja como funcionam os disfarces de tela, troca de ícone, PIN Kamikaze e captura silenciosa de intrusos.</p>
           </a>
         </div>
       </section>
@@ -695,15 +718,15 @@
       </div>
       <div class="footer-links">
         <a href="https://play.google.com/store/apps/details?id=com.ksafe.vault" target="_blank" rel="noopener noreferrer">Google Play</a>
-        <a href="/panel.html">Painel Web</a>
-        <a href="/guia-cofre-fotos-android.html">Guia Android AES-256</a>
-        <a href="/calculadora-falsa-cofre.html">Calculadora Falsa</a>
-        <a href="/privacy.html">Política de Privacidade</a>
-        <a href="/terms.html">Termos de Uso</a>
-        <a href="/exclusaodeconta.html">Exclusão de Conta</a>
-        <a href="/support.html">Suporte</a>
+        <a href="/panel.html" data-i18n="ft_panel">Painel Web</a>
+        <a href="/guia-cofre-fotos-android.html" data-i18n="ft_guide1">Guia Android AES-256</a>
+        <a href="/calculadora-falsa-cofre.html" data-i18n="ft_guide2">Calculadora Falsa</a>
+        <a href="/privacy.html" data-i18n="ft_privacy">Política de Privacidade</a>
+        <a href="/terms.html" data-i18n="ft_terms">Termos de Uso</a>
+        <a href="/exclusaodeconta.html" data-i18n="ft_delete">Exclusão de Conta</a>
+        <a href="/support.html" data-i18n="ft_support">Suporte</a>
       </div>
-      <p>&copy; <span id="year"></span> StashFlix. Todos os direitos reservados.</p>
+      <p>&copy; <span id="year"></span> StashFlix. <span data-i18n="ft_rights">Todos os direitos reservados.</span></p>
     </footer>
 
     <script type="module" src="/src/main.js"></script>
